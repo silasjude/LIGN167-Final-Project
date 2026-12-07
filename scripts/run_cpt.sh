@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Continued pretraining without retokenization (models B, D, F, H from the proposal),
+# each followed by the full evaluation. Also re-evaluates the two base models on this
+# machine so every number in the comparison comes from the same hardware.
+#
+# Safe to re-run (e.g. after a container time-out): finished steps are skipped.
+# A model counts as trained once checkpoints/<name>/config.json exists, and as
+# evaluated once results/<name>/summary.json was written on a CUDA GPU.
+#
+#   bash scripts/run_cpt.sh                    # all of it
+#   ONLY=B-smollm2-nl bash scripts/run_cpt.sh  # one model
+#   GEMMA_ARGS="" bash scripts/run_cpt.sh      # GPU with >= 24 GB: skip activation checkpointing
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PY=${PY:-.venv/bin/python}
+GEMMA_ARGS=${GEMMA_ARGS:---grad-checkpointing}
+ONLY=${ONLY:-}
+mkdir -p logs
+
+evaluate() {  # name model_or_dir
+    if ! grep -q '"device": "cuda"' "results/$1/summary.json" 2>/dev/null; then
+        echo "[$(date +%T)] evaluating $1"
+        $PY scripts/eval_model.py --model "$2" --name "$1" > "logs/eval-$1.log" 2>&1
+        grep -E "BPB|acc" "logs/eval-$1.log" | sed 's/.*\r//' || true
+    fi
+}
+
+train() {  # name base_model lang [extra args]
+    local name=$1 model=$2 lang=$3; shift 3
+    [ -n "$ONLY" ] && [ "$ONLY" != "$name" ] && return
+    if [ ! -f "checkpoints/$name/config.json" ]; then
+        echo "[$(date +%T)] training $name ($model on $lang)"
+        $PY scripts/train.py --model "$model" --lang "$lang" --name "$name" "$@" > "logs/train-$name.log" 2>&1
+        tail -n 1 "logs/train-$name.log"
+    fi
+    evaluate "$name" "checkpoints/$name"
+}
+
+if [ -z "$ONLY" ]; then
+    evaluate base-smollm2 HuggingFaceTB/SmolLM2-135M
+    evaluate base-gemma3 google/gemma-3-270m
+fi
+train B-smollm2-nl HuggingFaceTB/SmolLM2-135M nl
+train D-smollm2-tr HuggingFaceTB/SmolLM2-135M tr
+train F-gemma3-nl  google/gemma-3-270m        nl $GEMMA_ARGS
+train H-gemma3-tr  google/gemma-3-270m        tr $GEMMA_ARGS
+echo "[$(date +%T)] all done"

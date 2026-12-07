@@ -1,0 +1,66 @@
+# LIGN 167 Final Project: Cross-lingual transfer in small LMs
+
+Does a model learn a new language better if it already knows many languages, or only English?
+We continue pretraining an English model (SmolLM2-135M) and a multilingual model
+(Gemma 3 270M) on Dutch (close to English) and Turkish (far from English), with and without
+retokenization, and measure the target language, grammar, and English forgetting.
+
+| Model | Base | Language | Retokenized |
+|---|---|---|---|
+| A / B | SmolLM2-135M | Dutch | yes / no |
+| C / D | SmolLM2-135M | Turkish | yes / no |
+| E / F | Gemma 3 270M | Dutch | yes / no |
+| G / H | Gemma 3 270M | Turkish | yes / no |
+
+## Data
+- **Text:** Wikipedia (20231101 dump), sampled uniformly over each wiki; articles under 150 words
+  (bot stubs) dropped. 1M training words each for Dutch and Turkish; 200k held-out words each for
+  English, Dutch and Turkish. Whole articles go to one split only.
+- **Grammar (minimal pairs):** BLiMP (en), BLiMP-NL (nl), TurBLiMP (tr), and MultiBLiMP
+  (subject-verb agreement in all three, the one test that is the same across languages).
+
+## Metrics
+- **Bits per byte (BPB):** total negative log-likelihood of the held-out text in bits, divided by its
+  number of UTF-8 bytes. Unlike perplexity it does not depend on the tokenizer, so it compares
+  models with different (or retrained) tokenizers. Lower is better. Compare within a language only.
+- **Minimal-pair accuracy:** share of pairs where the model gives the grammatical sentence the
+  higher probability. 0.5 is chance.
+
+## Scripts
+| Script | What it does |
+|---|---|
+| `scripts/prepare_corpora.py` | builds `data/corpora/` (deterministic) |
+| `scripts/prepare_minimal_pairs.py` | builds `data/minimal_pairs/` |
+| `scripts/eval_model.py` | BPB + minimal pairs for any model → `results/<name>/` |
+| `scripts/train.py` | continued pretraining → `checkpoints/<name>/`, `results/<name>/train_log.jsonl` |
+| `scripts/run_cpt.sh` | trains + evaluates B, D, F, H; re-evaluates the base models |
+| `scripts/dsmlp_setup.sh` | one-time environment + data setup on DSMLP |
+
+`data/` and `checkpoints/` are not in git; `results/` is.
+
+## Running on DSMLP (GPU)
+Training needs a GPU (Gemma is ~12+ hours per model on a laptop). On UCSD DSMLP:
+
+```bash
+# 1. Log in (UCSD username + password) and start a GPU container in the background
+ssh <ucsd-username>@dsmlp-login.ucsd.edu
+launch-scipy-ml-gpu.sh -b          # or: launch.sh -g 1 -b ; check `ls /opt/launch-sh/bin/`
+kubesh <pod-name>                   # attach; the pod name is printed by the launch command
+
+# 2. First time only
+git clone https://github.com/silasjude/LIGN167-Final-Project.git
+cd LIGN167-Final-Project
+bash scripts/dsmlp_setup.sh         # venv, packages, data (~5 min)
+.venv/bin/hf auth login             # Hugging Face read token (Gemma license must be accepted)
+
+# 3. Train + evaluate (each run should take well under the container's 6-hour limit)
+nohup bash scripts/run_cpt.sh > logs/run_cpt.out 2>&1 &
+tail -f logs/run_cpt.out            # progress; per-model detail in logs/train-*.log
+```
+
+Containers stop after 6 hours by default. `run_cpt.sh` skips finished work, so if the container
+stops, start a new one and run it again. Your home directory (repo, data, checkpoints) persists.
+
+To bring results back to your laptop:
+`scp -r <ucsd-username>@dsmlp-login.ucsd.edu:LIGN167-Final-Project/results/ .`
+or commit and push `results/` from DSMLP.

@@ -28,11 +28,35 @@ import time
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_with_min_lr_schedule_with_warmup
 
 from eval_model import CORPORA, RESULTS, bos_id, pick_device, score_sequences, sliding_windows
 
 CHECKPOINTS = Path("checkpoints")
+
+
+def lm_loss(model, x, max_logit_elems=2**26):
+    """Mean next-token cross-entropy, same value as model(input_ids=x, labels=x).loss, but
+    the output layer runs on chunks of tokens that are recomputed in the backward pass,
+    so the full [tokens x vocab] logit matrix (2 GB per 2k tokens for Gemma's 262k vocab)
+    never exists at once."""
+    head = model.get_output_embeddings()
+    softcap = getattr(getattr(model.config, "text_config", model.config), "final_logit_softcapping", None)
+    h = model.get_decoder()(input_ids=x).last_hidden_state[:, :-1]
+    h, y = h.reshape(-1, h.shape[-1]), x[:, 1:].reshape(-1)
+    chunk = max(1, max_logit_elems // head.weight.shape[0])
+
+    def chunk_loss(hc, yc):
+        logits = head(hc).float()
+        if softcap:
+            logits = torch.tanh(logits / softcap) * softcap
+        return F.cross_entropy(logits, yc, reduction="sum")
+
+    total = sum(checkpoint(chunk_loss, h[c : c + chunk], y[c : c + chunk], use_reentrant=False)
+                for c in range(0, len(y), chunk))
+    return total / len(y)
 
 
 def load_train_docs(lang, train_words):
@@ -88,6 +112,8 @@ def main():
     p.add_argument("--micro-batch", type=int, default=2, help="sequences per forward pass (memory)")
     p.add_argument("--eval-every", type=int, default=25, help="optimizer steps between monitor evals")
     p.add_argument("--monitor-docs", type=int, default=20)
+    p.add_argument("--grad-checkpointing", action="store_true",
+                   help="recompute activations in the backward pass: much less memory, ~30%% slower")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--max-steps", type=int, default=None, help="stop early (testing); nothing is saved")
     args = p.parse_args()
@@ -96,10 +122,18 @@ def main():
     torch.manual_seed(args.seed)
     random.seed(args.seed)
     device = pick_device()
+    if device == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True  # faster fp32 matmuls on Ampere+ GPUs
+        torch.backends.cudnn.allow_tf32 = True
+        print("GPU:", torch.cuda.get_device_name(), f"{torch.cuda.get_device_properties(0).total_memory / 1e9:.0f} GB")
     tok = AutoTokenizer.from_pretrained(args.model)
+    tok.model_max_length = 10**9  # we tokenize whole articles and chunk them ourselves
     # Gemma 3's model card recommends eager attention for training.
     extra = {"attn_implementation": "eager"} if "gemma" in str(args.model).lower() else {}
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32, **extra).to(device)
+    if args.grad_checkpointing:
+        model.gradient_checkpointing_enable()
+        model.config.use_cache = False
     model.train()
 
     docs, words = load_train_docs(args.lang, args.train_words)
@@ -118,8 +152,10 @@ def main():
         opt, num_warmup_steps=max(1, int(args.warmup * total_steps)), num_training_steps=total_steps, min_lr_rate=0.1)
 
     log_dir = RESULTS / args.name
-    log_dir.mkdir(parents=True, exist_ok=True)
-    log = open(log_dir / "train_log.jsonl", "w") if not args.max_steps else None
+    log = None
+    if not args.max_steps:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log = open(log_dir / "train_log.jsonl", "w")
 
     def write(rec):
         print(json.dumps(rec))
@@ -144,7 +180,7 @@ def main():
         loss_sum = 0.0
         for k in range(accum):
             x = data[batch[k * args.micro_batch : (k + 1) * args.micro_batch]].to(device)
-            loss = model(input_ids=x, labels=x).loss / accum
+            loss = lm_loss(model, x) / accum
             loss.backward()
             loss_sum += loss.item()
         gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0).item()
@@ -157,6 +193,8 @@ def main():
                "tok_per_s": round(step * args.batch_seqs * args.seq_len / el), "elapsed_s": round(el)}
         if device == "mps":
             rec["gpu_gb"] = round(torch.mps.driver_allocated_memory() / 1e9, 1)
+        elif device == "cuda":
+            rec["gpu_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 1)
         write(rec)
         if not args.max_steps and (step % args.eval_every == 0 or step == total_steps):
             monitor(step)
