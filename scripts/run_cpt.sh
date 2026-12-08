@@ -37,9 +37,9 @@ mkdir -p logs
     || { echo "FAILED building data/corpora/en-news (see logs/prepare_news_eval.log)"; exit 1; }
 
 # Fail fast if Gemma (a gated model) is not accessible, rather than hours into the run.
-if ! $PY -c "from huggingface_hub import hf_hub_download as d; d('google/gemma-3-270m', 'config.json')" >/dev/null 2>&1; then
-    echo "[$(date +%T)] FAILED - cannot access google/gemma-3-270m. Log in with: .venv/bin/hf auth login"
-    echo "  (token is stored in \${HF_HOME:-~/.cache/huggingface}; HF_HOME here is '${HF_HOME:-unset}')"
+if ! err=$($PY -c "from huggingface_hub import hf_hub_download as d; d('google/gemma-3-270m', 'config.json')" 2>&1); then
+    echo "[$(date +%T)] FAILED - cannot access google/gemma-3-270m. Log in with: HF_HOME=$HF_HOME .venv/bin/hf auth login"
+    echo "$err" | tail -n 3 | sed 's/^/  /'
     exit 1
 fi
 
