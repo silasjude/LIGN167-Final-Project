@@ -1,0 +1,10 @@
+{"step": 0, "tokens_seen": 0, "bpb_nl": 1.1034, "bpb_en": 0.9327}
+{"step": 1, "loss": 3.444, "lr": 9.090909090909091e-06, "grad_norm": 35.947, "tok_per_s": 2304, "elapsed_s": 7, "gpu_gb": 5.4}
+{"step": 2, "loss": 3.0529, "lr": 1.8181818181818182e-05, "grad_norm": 28.721, "tok_per_s": 2328, "elapsed_s": 14, "gpu_gb": 6.5}
+{"step": 3, "loss": 2.9739, "lr": 2.7272727272727273e-05, "grad_norm": 16.969, "tok_per_s": 2308, "elapsed_s": 21, "gpu_gb": 6.5}
+{"step": 4, "loss": 3.222, "lr": 3.6363636363636364e-05, "grad_norm": 10.682, "tok_per_s": 2310, "elapsed_s": 28, "gpu_gb": 6.5}
+{"step": 5, "loss": 2.4282, "lr": 4.545454545454546e-05, "grad_norm": 6.958, "tok_per_s": 2311, "elapsed_s": 35, "gpu_gb": 6.5}
+{"step": 6, "loss": 2.8785, "lr": 5.4545454545454546e-05, "grad_norm": 7.674, "tok_per_s": 2311, "elapsed_s": 43, "gpu_gb": 6.5}
+{"step": 7, "loss": 2.9566, "lr": 6.363636363636364e-05, "grad_norm": 5.462, "tok_per_s": 2310, "elapsed_s": 50, "gpu_gb": 6.5}
+{"step": 8, "loss": 3.0747, "lr": 7.272727272727273e-05, "grad_norm": 5.475, "tok_per_s": 2302, "elapsed_s": 57, "gpu_gb": 6.5}
+{"step": 9, "loss": 2.7516, "lr": 8.181818181818183e-05, "grad_norm": 9.432, "tok_per_s": 2302, "elapsed_s": 64, "gpu_gb": 6.5}
