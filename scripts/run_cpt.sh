@@ -24,10 +24,24 @@ SMOL_ARGS=${SMOL_ARGS:-}
 ONLY=${ONLY:-}
 mkdir -p logs
 
+# Fail fast if Gemma (a gated model) is not accessible, rather than hours into the run.
+if ! $PY -c "from huggingface_hub import hf_hub_download as d; d('google/gemma-3-270m', 'config.json')" >/dev/null 2>&1; then
+    echo "[$(date +%T)] FAILED - cannot access google/gemma-3-270m. Log in with: .venv/bin/hf auth login"
+    echo "  (token is stored in \${HF_HOME:-~/.cache/huggingface}; HF_HOME here is '${HF_HOME:-unset}')"
+    exit 1
+fi
+
+fail() {  # log_file: report a failed step loudly in this script's output, then stop
+    echo "[$(date +%T)] FAILED - last lines of $1:"
+    tr '\r' '\n' < "$1" | grep -v '^\s*$' | tail -n 15
+    exit 1
+}
+
 evaluate() {  # name model_or_dir
     if ! grep -q '"device": "cuda"' "results/$1/summary.json" 2>/dev/null; then
         echo "[$(date +%T)] evaluating $1"
-        $PY scripts/eval_model.py --model "$2" --name "$1" > "logs/eval-$1.log" 2>&1
+        $PY scripts/eval_model.py --model "$2" --name "$1" > "logs/eval-$1.log" 2>&1 || fail "logs/eval-$1.log"
+        echo "[$(date +%T)] finished $1"
         grep -E "BPB|acc" "logs/eval-$1.log" | sed 's/.*\r//' || true
     fi
 }
@@ -37,7 +51,8 @@ train() {  # name base_model lang [extra args]
     [ -n "$ONLY" ] && [ "$ONLY" != "$name" ] && return
     if [ ! -f "checkpoints/$name/config.json" ]; then
         echo "[$(date +%T)] training $name ($model on $lang)"
-        $PY scripts/train.py --model "$model" --lang "$lang" --name "$name" "$@" > "logs/train-$name.log" 2>&1
+        $PY scripts/train.py --model "$model" --lang "$lang" --name "$name" "$@" > "logs/train-$name.log" 2>&1 \
+            || fail "logs/train-$name.log"
         tail -n 1 "logs/train-$name.log"
     fi
     evaluate "$name" "checkpoints/$name"

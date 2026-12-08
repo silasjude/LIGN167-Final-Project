@@ -35,6 +35,7 @@ and "logprobs" ([log p(good), log p(bad)] per scored pair).
 
 import argparse
 import gzip
+import os
 import json
 import math
 import random
@@ -42,6 +43,12 @@ import time
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+
+
+# Transformers otherwise swaps in pre-compiled "hub kernels" (e.g. rotary embeddings) that
+# do not support older GPUs such as DSMLP's GTX 1080 Ti, and that make results depend on
+# which GPU ran them. The standard PyTorch code path works everywhere.
+os.environ.setdefault("USE_HUB_KERNELS", "NO")
 
 import torch
 import torch.nn.functional as F

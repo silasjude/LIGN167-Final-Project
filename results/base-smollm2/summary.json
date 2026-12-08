@@ -2,7 +2,7 @@
   "name": "base-smollm2",
   "model": "HuggingFaceTB/SmolLM2-135M",
   "device": "mps",
-  "date": "2026-12-05T13:02:02",
+  "date": "2026-12-07T17:51:06",
   "settings": {
     "langs": [
       "en",
@@ -11,6 +11,7 @@
     ],
     "window": 1024,
     "stride": 512,
+    "max_batch_tokens": 2048,
     "max_logit_elems": 268435456,
     "max_docs": null,
     "max_pairs": 16000,
@@ -20,37 +21,37 @@
   },
   "bpb": {
     "en": {
-      "bpb": 0.9554258984783336,
-      "nll_nats": 834273.7159448017,
+      "bpb": 0.9554258985885907,
+      "nll_nats": 834273.7160410777,
       "bytes": 1259755,
       "tokens": 322263,
       "words": 200788,
       "docs": 327,
       "tokens_per_word": 1.6049913341434747,
       "bytes_per_token": 3.9090897807070624,
-      "token_ppl": 13.313754962797612
+      "token_ppl": 13.313754966775095
     },
     "nl": {
-      "bpb": 1.8488204649772915,
-      "nll_nats": 1692763.8971244635,
+      "bpb": 1.8488204650378266,
+      "nll_nats": 1692763.897179889,
       "bytes": 1320919,
       "tokens": 505309,
       "words": 200798,
       "docs": 405,
       "tokens_per_word": 2.5165041484476935,
       "bytes_per_token": 2.6140816807141767,
-      "token_ppl": 28.501534867747512
+      "token_ppl": 28.501534870873744
     },
     "tr": {
-      "bpb": 1.9604966061762568,
-      "nll_nats": 2257539.9177140347,
+      "bpb": 1.9604966064340774,
+      "nll_nats": 2257539.918010919,
       "bytes": 1661284,
       "tokens": 757693,
       "words": 200899,
       "docs": 402,
       "tokens_per_word": 3.771512053320325,
       "bytes_per_token": 2.1925555601015185,
-      "token_ppl": 19.677809612752917
+      "token_ppl": 19.677809620463204
     }
   },
   "minimal_pairs": {
@@ -239,9 +240,9 @@
       }
     },
     "tr/multiblimp": {
-      "accuracy": 0.7114829774956722,
+      "accuracy": 0.7120600115406809,
       "n": 1733,
-      "macro_accuracy": 0.8036557412251086,
+      "macro_accuracy": 0.8038499914193589,
       "per_phenomenon": {
         "SP-#": {
           "accuracy": 0.9019607843137255,
@@ -256,7 +257,7 @@
           "n": 318
         },
         "SV-P": {
-          "accuracy": 0.6503496503496503,
+          "accuracy": 0.6511266511266511,
           "n": 1287
         }
       }
@@ -333,6 +334,5 @@
       }
     }
   },
-  "seconds": 6096,
-  "note": "minimal-pair results recomputed from a full-set run (identical scoring code) restricted to the default 16k-pair stratified subset"
+  "seconds": 1245
 }

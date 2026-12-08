@@ -22,10 +22,17 @@ On a laptop, run under `caffeinate -i` so the machine does not sleep mid-run.
 
 import argparse
 import json
+import os
 import math
 import random
 import time
 from pathlib import Path
+
+
+# Transformers otherwise swaps in pre-compiled "hub kernels" (e.g. rotary embeddings) that
+# do not support older GPUs such as DSMLP's GTX 1080 Ti, and that make results depend on
+# which GPU ran them. The standard PyTorch code path works everywhere.
+os.environ.setdefault("USE_HUB_KERNELS", "NO")
 
 import torch
 import torch.nn.functional as F
