@@ -1,8 +1,8 @@
 {
   "name": "base-gemma3",
   "model": "google/gemma-3-270m",
-  "device": "mps",
-  "date": "2026-12-05T14:43:48",
+  "device": "cuda",
+  "date": "2026-12-07T20:56:56",
   "settings": {
     "langs": [
       "en",
@@ -11,6 +11,7 @@
     ],
     "window": 1024,
     "stride": 512,
+    "max_batch_tokens": 2048,
     "max_logit_elems": 268435456,
     "max_docs": null,
     "max_pairs": 16000,
@@ -20,44 +21,44 @@
   },
   "bpb": {
     "en": {
-      "bpb": 0.9319911289892187,
-      "nll_nats": 813810.5777201295,
+      "bpb": 0.9319914455814468,
+      "nll_nats": 813810.8541670784,
       "bytes": 1259755,
       "tokens": 302631,
       "words": 200788,
       "docs": 327,
       "tokens_per_word": 1.5072165667270951,
       "bytes_per_token": 4.162676659033608,
-      "token_ppl": 14.718693576070358
+      "token_ppl": 14.718707021288425
     },
     "nl": {
-      "bpb": 1.1870805817161147,
-      "nll_nats": 1086880.6299865504,
+      "bpb": 1.187080944006225,
+      "nll_nats": 1086880.9616962164,
       "bytes": 1320919,
       "tokens": 376988,
       "words": 200798,
       "docs": 405,
       "tokens_per_word": 1.8774489785754838,
       "bytes_per_token": 3.503875454921642,
-      "token_ppl": 17.868944500048325
+      "token_ppl": 17.868960222841142
     },
     "tr": {
-      "bpb": 1.2034779670522084,
-      "nll_nats": 1385822.1137187912,
+      "bpb": 1.2034782688994439,
+      "nll_nats": 1385822.4613002054,
       "bytes": 1661284,
       "tokens": 473774,
       "words": 200899,
       "docs": 402,
       "tokens_per_word": 2.358269578245785,
       "bytes_per_token": 3.506490436368395,
-      "token_ppl": 18.63553047323613
+      "token_ppl": 18.63554414508476
     }
   },
   "minimal_pairs": {
     "en/blimp": {
-      "accuracy": 0.7945625,
+      "accuracy": 0.7946875,
       "n": 16000,
-      "macro_accuracy": 0.8129017111444307,
+      "macro_accuracy": 0.8129879430574133,
       "per_phenomenon": {
         "anaphor_agreement": {
           "accuracy": 1.0,
@@ -92,11 +93,11 @@
           "n": 478
         },
         "island_effects": {
-          "accuracy": 0.6331763474620618,
+          "accuracy": 0.6336996336996337,
           "n": 1911
         },
         "npi_licensing": {
-          "accuracy": 0.7106993424985056,
+          "accuracy": 0.7112970711297071,
           "n": 1673
         },
         "quantifiers": {
@@ -264,7 +265,7 @@
     "tr/turblimp": {
       "accuracy": 0.8006600660066007,
       "n": 15150,
-      "macro_accuracy": 0.8032594862070455,
+      "macro_accuracy": 0.8032594862070453,
       "per_phenomenon": {
         "anaphor_agreement": {
           "accuracy": 0.7853347502656748,
@@ -333,6 +334,5 @@
       }
     }
   },
-  "seconds": 3394,
-  "note": "minimal-pair results recomputed from a full-set run (identical scoring code) restricted to the default 16k-pair stratified subset"
+  "seconds": 300
 }

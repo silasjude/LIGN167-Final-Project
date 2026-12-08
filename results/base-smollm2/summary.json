@@ -1,8 +1,8 @@
 {
   "name": "base-smollm2",
   "model": "HuggingFaceTB/SmolLM2-135M",
-  "device": "mps",
-  "date": "2026-12-07T17:51:06",
+  "device": "cuda",
+  "date": "2026-12-07T17:51:29",
   "settings": {
     "langs": [
       "en",
@@ -21,44 +21,44 @@
   },
   "bpb": {
     "en": {
-      "bpb": 0.9554258985885907,
-      "nll_nats": 834273.7160410777,
+      "bpb": 0.955426033926385,
+      "nll_nats": 834273.8342174478,
       "bytes": 1259755,
       "tokens": 322263,
       "words": 200788,
       "docs": 327,
       "tokens_per_word": 1.6049913341434747,
       "bytes_per_token": 3.9090897807070624,
-      "token_ppl": 13.313754966775095
+      "token_ppl": 13.313759849034376
     },
     "nl": {
-      "bpb": 1.8488204650378266,
-      "nll_nats": 1692763.897179889,
+      "bpb": 1.8488206385230483,
+      "nll_nats": 1692764.0560214452,
       "bytes": 1320919,
       "tokens": 505309,
       "words": 200798,
       "docs": 405,
       "tokens_per_word": 2.5165041484476935,
       "bytes_per_token": 2.6140816807141767,
-      "token_ppl": 28.501534870873744
+      "token_ppl": 28.501543830201328
     },
     "tr": {
-      "bpb": 1.9604966064340774,
-      "nll_nats": 2257539.918010919,
+      "bpb": 1.9604968205130253,
+      "nll_nats": 2257540.164525893,
       "bytes": 1661284,
       "tokens": 757693,
       "words": 200899,
       "docs": 402,
       "tokens_per_word": 3.771512053320325,
       "bytes_per_token": 2.1925555601015185,
-      "token_ppl": 19.677809620463204
+      "token_ppl": 19.677816022628086
     }
   },
   "minimal_pairs": {
     "en/blimp": {
       "accuracy": 0.8065625,
       "n": 16000,
-      "macro_accuracy": 0.8222319174849304,
+      "macro_accuracy": 0.8222319174849306,
       "per_phenomenon": {
         "anaphor_agreement": {
           "accuracy": 0.9853556485355649,
@@ -132,7 +132,7 @@
     "nl/blimp_nl": {
       "accuracy": 0.5498565279770444,
       "n": 8364,
-      "macro_accuracy": 0.5333849695377384,
+      "macro_accuracy": 0.5333849695377383,
       "per_phenomenon": {
         "adpositional_phrases": {
           "accuracy": 0.59,
@@ -242,7 +242,7 @@
     "tr/multiblimp": {
       "accuracy": 0.7120600115406809,
       "n": 1733,
-      "macro_accuracy": 0.8038499914193589,
+      "macro_accuracy": 0.8038499914193588,
       "per_phenomenon": {
         "SP-#": {
           "accuracy": 0.9019607843137255,
@@ -334,5 +334,5 @@
       }
     }
   },
-  "seconds": 1245
+  "seconds": 265
 }
