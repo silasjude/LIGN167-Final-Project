@@ -54,6 +54,7 @@ bash scripts/dsmlp_setup.sh         # venv, packages, data (~5 min)
 .venv/bin/hf auth login             # Hugging Face read token (Gemma license must be accepted)
 
 # 3. Train + evaluate (each run should take well under the container's 6-hour limit)
+mkdir -p logs                       # not in git, so a fresh clone lacks it
 nohup bash scripts/run_cpt.sh > logs/run_cpt.out 2>&1 &
 tail -f logs/run_cpt.out            # progress; per-model detail in logs/train-*.log
 ```
