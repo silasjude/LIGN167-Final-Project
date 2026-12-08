@@ -16,6 +16,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
 export PYTHONUNBUFFERED=1  # so logs/*.log show progress live, not in 8 KB chunks
+# Keep Hugging Face downloads and the login token in the home directory. DSMLP images point the
+# cache inside the container, whose small private disk fills up (pod killed, exit 137) and
+# which is wiped with each new container (login lost).
+case "${HF_HOME:-}" in
+    "$HOME"/*) ;;
+    *) export HF_HOME="$HOME/.cache/huggingface" ;;
+esac
+mkdir -p "$HF_HOME"
 if [ -z "${GEMMA_ARGS+set}" ]; then  # not given: pick from GPU memory
     gpu_gb=$($PY -c "import torch; print(torch.cuda.get_device_properties(0).total_memory // 2**30)" 2>/dev/null || echo 0)
     if [ "$gpu_gb" -ge 20 ]; then GEMMA_ARGS=""; else GEMMA_ARGS="--grad-checkpointing"; fi

@@ -15,6 +15,10 @@ if [ -f .venv/pyvenv.cfg ] && grep -q "include-system-site-packages = true" .ven
 fi
 [ -d .venv ] || python3 -m venv .venv
 PY=.venv/bin/python
+# Keep Hugging Face downloads + login in the home directory (persists across containers);
+# scripts/run_cpt.sh sets the same.
+case "${HF_HOME:-}" in "$HOME"/*) ;; *) export HF_HOME="$HOME/.cache/huggingface" ;; esac
+mkdir -p "$HF_HOME"
 $PY -m pip install -q --upgrade pip
 
 # PyTorch's CUDA 12.6 build still has kernels for older GPUs such as the GTX 1080 Ti
@@ -37,7 +41,7 @@ print(f"OK: torch {torch.__version__}, GPU {p.name} (compute {p.major}.{p.minor}
 EOF
 
 if ! $PY -c "from huggingface_hub import whoami; whoami()" >/dev/null 2>&1; then
-    echo ">>> Not logged in to Hugging Face (needed for Gemma). Run:  .venv/bin/hf auth login"
+    echo ">>> Not logged in to Hugging Face (needed for Gemma). Run:  HF_HOME=$HF_HOME .venv/bin/hf auth login"
 fi
 
 [ -f data/corpora/manifest.json ] || $PY scripts/prepare_corpora.py
