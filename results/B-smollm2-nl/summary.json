@@ -1,0 +1,338 @@
+{
+  "name": "B-smollm2-nl",
+  "model": "checkpoints/B-smollm2-nl",
+  "device": "cuda",
+  "date": "2026-12-07T22:01:20",
+  "settings": {
+    "langs": [
+      "en",
+      "nl",
+      "tr"
+    ],
+    "window": 1024,
+    "stride": 512,
+    "max_batch_tokens": 2048,
+    "max_logit_elems": 268435456,
+    "max_docs": null,
+    "max_pairs": 16000,
+    "skip_bpb": false,
+    "skip_pairs": false,
+    "quick": false
+  },
+  "bpb": {
+    "en": {
+      "bpb": 0.9940405480416432,
+      "nll_nats": 867991.8590602399,
+      "bytes": 1259755,
+      "tokens": 322263,
+      "words": 200788,
+      "docs": 327,
+      "tokens_per_word": 1.6049913341434747,
+      "bytes_per_token": 3.9090897807070624,
+      "token_ppl": 14.782247693286125
+    },
+    "nl": {
+      "bpb": 1.494965257204844,
+      "nll_nats": 1368777.1542937949,
+      "bytes": 1320919,
+      "tokens": 505309,
+      "words": 200798,
+      "docs": 405,
+      "tokens_per_word": 2.5165041484476935,
+      "bytes_per_token": 2.6140816807141767,
+      "token_ppl": 15.011136386398247
+    },
+    "tr": {
+      "bpb": 2.0944726426119598,
+      "nll_nats": 2411815.242301624,
+      "bytes": 1661284,
+      "tokens": 757693,
+      "words": 200899,
+      "docs": 402,
+      "tokens_per_word": 3.771512053320325,
+      "bytes_per_token": 2.1925555601015185,
+      "token_ppl": 24.121498643407058
+    }
+  },
+  "minimal_pairs": {
+    "en/blimp": {
+      "accuracy": 0.792,
+      "n": 16000,
+      "macro_accuracy": 0.809576304195279,
+      "per_phenomenon": {
+        "anaphor_agreement": {
+          "accuracy": 0.9853556485355649,
+          "n": 478
+        },
+        "argument_structure": {
+          "accuracy": 0.7990430622009569,
+          "n": 1672
+        },
+        "binding": {
+          "accuracy": 0.7435744172145846,
+          "n": 1673
+        },
+        "control_raising": {
+          "accuracy": 0.8298407376362112,
+          "n": 1193
+        },
+        "determiner_noun_agreement": {
+          "accuracy": 0.944560669456067,
+          "n": 1912
+        },
+        "ellipsis": {
+          "accuracy": 0.8410041841004184,
+          "n": 478
+        },
+        "filler_gap_dependency": {
+          "accuracy": 0.7845138055222088,
+          "n": 1666
+        },
+        "irregular_forms": {
+          "accuracy": 0.8870292887029289,
+          "n": 478
+        },
+        "island_effects": {
+          "accuracy": 0.6687598116169545,
+          "n": 1911
+        },
+        "npi_licensing": {
+          "accuracy": 0.6820083682008368,
+          "n": 1673
+        },
+        "quantifiers": {
+          "accuracy": 0.6740041928721174,
+          "n": 954
+        },
+        "s-selection": {
+          "accuracy": 0.8221757322175732,
+          "n": 478
+        },
+        "subject_verb_agreement": {
+          "accuracy": 0.8626220362622036,
+          "n": 1434
+        }
+      }
+    },
+    "en/multiblimp": {
+      "accuracy": 0.979757085020243,
+      "n": 741,
+      "macro_accuracy": 0.9778890543559196,
+      "per_phenomenon": {
+        "SV-#": {
+          "accuracy": 0.9651898734177216,
+          "n": 316
+        },
+        "SV-P": {
+          "accuracy": 0.9905882352941177,
+          "n": 425
+        }
+      }
+    },
+    "nl/blimp_nl": {
+      "accuracy": 0.5893113342898135,
+      "n": 8364,
+      "macro_accuracy": 0.5898244505261426,
+      "per_phenomenon": {
+        "adpositional_phrases": {
+          "accuracy": 0.58,
+          "n": 200
+        },
+        "adverbial_modification": {
+          "accuracy": 0.7461928934010152,
+          "n": 197
+        },
+        "anaphor_agreement": {
+          "accuracy": 0.6231155778894473,
+          "n": 199
+        },
+        "argument_structure": {
+          "accuracy": 0.5263157894736842,
+          "n": 798
+        },
+        "auxiliaries": {
+          "accuracy": 0.5987903225806451,
+          "n": 496
+        },
+        "binding_principle_a": {
+          "accuracy": 0.83,
+          "n": 200
+        },
+        "complementive": {
+          "accuracy": 0.646,
+          "n": 500
+        },
+        "crossing_dependencies": {
+          "accuracy": 0.24,
+          "n": 100
+        },
+        "determiners": {
+          "accuracy": 0.33753148614609574,
+          "n": 397
+        },
+        "extraposition": {
+          "accuracy": 0.745819397993311,
+          "n": 299
+        },
+        "finite_argument_clause": {
+          "accuracy": 0.6036789297658863,
+          "n": 598
+        },
+        "infinitival_argument_clause": {
+          "accuracy": 0.7832402234636872,
+          "n": 895
+        },
+        "nominalization": {
+          "accuracy": 0.65,
+          "n": 200
+        },
+        "parasitic_gaps": {
+          "accuracy": 0.06615776081424936,
+          "n": 393
+        },
+        "passive": {
+          "accuracy": 0.6675,
+          "n": 400
+        },
+        "quantifiers": {
+          "accuracy": 0.5628140703517588,
+          "n": 199
+        },
+        "r_words": {
+          "accuracy": 0.9849246231155779,
+          "n": 199
+        },
+        "relativization": {
+          "accuracy": 0.5652173913043478,
+          "n": 299
+        },
+        "topicalization": {
+          "accuracy": 0.4875,
+          "n": 400
+        },
+        "verb_second": {
+          "accuracy": 0.595,
+          "n": 200
+        },
+        "wh_movement": {
+          "accuracy": 0.5309882747068677,
+          "n": 597
+        },
+        "wh_movement_restrictions": {
+          "accuracy": 0.6053511705685619,
+          "n": 598
+        }
+      }
+    },
+    "nl/multiblimp": {
+      "accuracy": 0.7531322505800464,
+      "n": 2155,
+      "macro_accuracy": 0.7227952029520295,
+      "per_phenomenon": {
+        "SV-#": {
+          "accuracy": 0.605,
+          "n": 800
+        },
+        "SV-P": {
+          "accuracy": 0.8405904059040591,
+          "n": 1355
+        }
+      }
+    },
+    "tr/multiblimp": {
+      "accuracy": 0.6941719561454126,
+      "n": 1733,
+      "macro_accuracy": 0.8073602929318802,
+      "per_phenomenon": {
+        "SP-#": {
+          "accuracy": 0.8921568627450981,
+          "n": 102
+        },
+        "SP-P": {
+          "accuracy": 0.8076923076923077,
+          "n": 26
+        },
+        "SV-#": {
+          "accuracy": 0.9056603773584906,
+          "n": 318
+        },
+        "SV-P": {
+          "accuracy": 0.6239316239316239,
+          "n": 1287
+        }
+      }
+    },
+    "tr/turblimp": {
+      "accuracy": 0.513993399339934,
+      "n": 15150,
+      "macro_accuracy": 0.5136488152564087,
+      "per_phenomenon": {
+        "anaphor_agreement": {
+          "accuracy": 0.4771519659936238,
+          "n": 941
+        },
+        "argument_structure_ditransitive": {
+          "accuracy": 0.5636172450052577,
+          "n": 951
+        },
+        "argument_structure_transitive": {
+          "accuracy": 0.3664670658682635,
+          "n": 835
+        },
+        "binding": {
+          "accuracy": 0.019169329073482427,
+          "n": 939
+        },
+        "determiners": {
+          "accuracy": 0.0,
+          "n": 963
+        },
+        "ellipsis": {
+          "accuracy": 0.2796780684104628,
+          "n": 994
+        },
+        "irregular_forms": {
+          "accuracy": 0.8080168776371308,
+          "n": 948
+        },
+        "island_effects": {
+          "accuracy": 0.7900608519269777,
+          "n": 986
+        },
+        "nominalization": {
+          "accuracy": 0.42962962962962964,
+          "n": 945
+        },
+        "npi_licensing": {
+          "accuracy": 0.930406852248394,
+          "n": 934
+        },
+        "passives": {
+          "accuracy": 1.0,
+          "n": 946
+        },
+        "quantifiers": {
+          "accuracy": 1.0,
+          "n": 948
+        },
+        "relative_clauses": {
+          "accuracy": 0.5010245901639344,
+          "n": 976
+        },
+        "scrambling": {
+          "accuracy": 0.4745222929936306,
+          "n": 942
+        },
+        "subject_agreement": {
+          "accuracy": 0.29764453961456105,
+          "n": 934
+        },
+        "suspended_affixation": {
+          "accuracy": 0.2809917355371901,
+          "n": 968
+        }
+      }
+    }
+  },
+  "seconds": 268
+}

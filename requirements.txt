@@ -5,3 +5,5 @@ tqdm
 torch
 transformers>=5
 accelerate
+matplotlib
+numpy

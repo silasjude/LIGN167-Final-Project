@@ -40,6 +40,7 @@ retokenization, and measure the target language, grammar, and English forgetting
 | `scripts/train.py` | continued pretraining → `checkpoints/<name>/`, `results/<name>/train_log.jsonl` |
 | `scripts/run_cpt.sh` | trains + evaluates B, D, F, H; re-evaluates the base models |
 | `scripts/dsmlp_setup.sh` | one-time environment + data setup on DSMLP |
+| `scripts/analyze.py` | `results/` → tables, significance tests and figures in `analysis/` (run locally) |
 
 `data/` and `checkpoints/` are not in git; `results/` is.
 

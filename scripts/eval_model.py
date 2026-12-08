@@ -28,9 +28,10 @@ Usage:
     python scripts/eval_model.py --model checkpoints/B --name B          # a fine-tuned model
     add --quick for a fast smoke test (few docs / pairs)
 
-Writes results/<name>/summary.json and results/<name>/pairs.json.gz: per benchmark,
+Writes results/<name>/summary.json; results/<name>/pairs.json.gz: per benchmark,
 "index" (line numbers into data/minimal_pairs/<lang>/<benchmark>.jsonl that were scored)
-and "logprobs" ([log p(good), log p(bad)] per scored pair).
+and "logprobs" ([log p(good), log p(bad)] per scored pair); and results/<name>/bpb_docs.json.gz:
+per held-out set, per-document "nll_nats" and "bytes" (for confidence intervals).
 """
 
 import argparse
@@ -166,16 +167,25 @@ def eval_bpb(tok, model, lang, device, args):
     docs = [json.loads(line) for line in open(CORPORA / lang / "eval.jsonl", encoding="utf-8")]
     if args.max_docs:
         docs = docs[: args.max_docs]
-    seqs, n_bytes, n_tokens, n_words = [], 0, 0, 0
-    for d in docs:
+    seqs, owner, doc_bytes, n_tokens, n_words = [], [], [], 0, 0
+    for i, d in enumerate(docs):
         ids = [bos_id(tok)] + tok(d["text"], add_special_tokens=False).input_ids
-        seqs += sliding_windows(ids, args.window, args.stride)
-        n_bytes += len(d["text"].encode("utf-8"))
+        windows = sliding_windows(ids, args.window, args.stride)
+        seqs += windows
+        owner += [i] * len(windows)
+        doc_bytes.append(len(d["text"].encode("utf-8")))
         n_tokens += len(ids) - 1
         n_words += len(d["text"].split())
-    nll = sum(score_sequences(model, seqs, device, args.max_batch_tokens, args.max_logit_elems,
-                              desc=f"bpb {lang}"))
-    return {
+    window_nll = score_sequences(model, seqs, device, args.max_batch_tokens, args.max_logit_elems,
+                                 desc=f"bpb {lang}")
+    doc_nll = [0.0] * len(docs)
+    for i, x in zip(owner, window_nll):
+        doc_nll[i] += x
+    nll, n_bytes = sum(doc_nll), sum(doc_bytes)
+    # Per-document NLL (nats) and bytes, in eval.jsonl order: lets the analysis bootstrap
+    # confidence intervals for BPB differences between models over documents.
+    per_doc = {"nll_nats": [round(x, 4) for x in doc_nll], "bytes": doc_bytes}
+    return per_doc, {
         "bpb": nll / math.log(2) / n_bytes,
         "nll_nats": nll,
         "bytes": n_bytes,
@@ -243,7 +253,7 @@ def main():
                "date": datetime.now().isoformat(timespec="seconds"),
                "settings": {k: v for k, v in vars(args).items() if k not in ("model", "name")},
                "bpb": {}, "minimal_pairs": {}}
-    pair_scores = {}
+    pair_scores, bpb_docs = {}, {}
     if args.update and (out_dir / "summary.json").exists():
         old = json.loads((out_dir / "summary.json").read_text())
         summary["bpb"], summary["minimal_pairs"] = old.get("bpb", {}), old.get("minimal_pairs", {})
@@ -251,7 +261,11 @@ def main():
         if (out_dir / "pairs.json.gz").exists():
             with gzip.open(out_dir / "pairs.json.gz", "rt", encoding="utf-8") as f:
                 pair_scores = json.load(f)
-    todo_bpb = [s for s in bpb_sets if s not in summary["bpb"]] if not args.skip_bpb else []
+        if (out_dir / "bpb_docs.json.gz").exists():
+            with gzip.open(out_dir / "bpb_docs.json.gz", "rt", encoding="utf-8") as f:
+                bpb_docs = json.load(f)
+    # A BPB set counts as done only with its per-document scores (older results lack them).
+    todo_bpb = [] if args.skip_bpb else [s for s in bpb_sets if s not in summary["bpb"] or s not in bpb_docs]
     todo_pairs = [] if args.skip_pairs else [
         (f"{lang}/{path.stem}", path) for lang in args.langs for path in sorted((PAIRS / lang).glob("*.jsonl"))
         if f"{lang}/{path.stem}" not in summary["minimal_pairs"]]
@@ -266,8 +280,9 @@ def main():
     t0 = time.time()
 
     for lang in todo_bpb:
-        r = eval_bpb(tok, model, lang, device, args)
+        per_doc, r = eval_bpb(tok, model, lang, device, args)
         summary["bpb"][lang] = r
+        bpb_docs[lang] = per_doc
         print(f"  BPB {lang}: {r['bpb']:.4f}  ({r['tokens_per_word']:.2f} tokens/word)")
 
     for key, path in todo_pairs:
@@ -281,6 +296,9 @@ def main():
     if pair_scores:
         with gzip.open(out_dir / "pairs.json.gz", "wt", encoding="utf-8") as f:
             json.dump(pair_scores, f)
+    if bpb_docs:
+        with gzip.open(out_dir / "bpb_docs.json.gz", "wt", encoding="utf-8") as f:
+            json.dump(bpb_docs, f)
     print(f"done in {summary['seconds']}s -> {out_dir}/")
 
 

@@ -1,0 +1,22 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "lang": "nl",
+  "name": "B-smollm2-nl",
+  "train_words": 1000000,
+  "epochs": 2.0,
+  "lr": 0.0001,
+  "warmup": 0.05,
+  "weight_decay": 0.01,
+  "seq_len": 1024,
+  "batch_seqs": 16,
+  "micro_batch": 2,
+  "eval_every": 25,
+  "monitor_docs": 20,
+  "grad_checkpointing": false,
+  "seed": 0,
+  "max_steps": null,
+  "docs": 1841,
+  "words": 1004014,
+  "tokens": 2584327,
+  "steps": 314
+}

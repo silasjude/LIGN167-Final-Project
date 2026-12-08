@@ -1,0 +1,3 @@
+model,family,trained_on,variant,bpb_en,tokens_per_word_en,bpb_nl,tokens_per_word_nl,bpb_tr,tokens_per_word_tr,acc_en/blimp,acc_en/multiblimp,acc_nl/blimp_nl,acc_nl/multiblimp,acc_tr/turblimp,acc_tr/multiblimp
+base-smollm2,SmolLM2-135M,-,Base,0.9554,1.605,1.8488,2.517,1.9605,3.772,0.8066,0.9825,0.5499,0.6775,0.5331,0.7121
+base-gemma3,Gemma 3 270M,-,Base,0.932,1.507,1.1871,1.877,1.2035,2.358,0.7947,0.9811,0.7351,0.91,0.8007,0.7998
