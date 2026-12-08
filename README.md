@@ -59,6 +59,10 @@ nohup bash scripts/run_cpt.sh > logs/run_cpt.out 2>&1 &
 tail -f logs/run_cpt.out            # progress; per-model detail in logs/train-*.log
 ```
 
+If no GPU is free, queue the run instead; it starts by itself when one frees up (any GPU works;
+`-v a5000` etc. picks a model). From `dsmlp-login`:
+`launch-scipy-ml.sh -g 1 -c 4 -m 32 -B bash ~/LIGN167-Final-Project/scripts/dsmlp_job.sh`
+
 Containers stop after 6 hours by default. `run_cpt.sh` skips finished work, so if the container
 stops, start a new one and run it again. Your home directory (repo, data, checkpoints) persists.
 

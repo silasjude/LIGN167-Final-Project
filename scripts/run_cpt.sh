@@ -9,12 +9,17 @@
 #
 #   bash scripts/run_cpt.sh                    # all of it
 #   ONLY=B-smollm2-nl bash scripts/run_cpt.sh  # one model
-#   GEMMA_ARGS="" bash scripts/run_cpt.sh      # GPU with >= 24 GB: skip activation checkpointing
+#   GEMMA_ARGS="" bash scripts/run_cpt.sh      # force no activation checkpointing for Gemma
+#                                              # (default: on for GPUs under 20 GB, off otherwise)
 #   SMOL_ARGS="--grad-checkpointing" bash scripts/run_cpt.sh   # if SmolLM2 runs out of GPU memory
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
-GEMMA_ARGS=${GEMMA_ARGS:---grad-checkpointing}
+if [ -z "${GEMMA_ARGS+set}" ]; then  # not given: pick from GPU memory
+    gpu_gb=$($PY -c "import torch; print(torch.cuda.get_device_properties(0).total_memory // 2**30)" 2>/dev/null || echo 0)
+    if [ "$gpu_gb" -ge 20 ]; then GEMMA_ARGS=""; else GEMMA_ARGS="--grad-checkpointing"; fi
+fi
+echo "[$(date +%T)] GPU memory ${gpu_gb:-?} GB, Gemma args: '${GEMMA_ARGS}'"
 SMOL_ARGS=${SMOL_ARGS:-}
 ONLY=${ONLY:-}
 mkdir -p logs
