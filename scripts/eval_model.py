@@ -215,7 +215,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True, help="HF model id or local checkpoint dir")
     p.add_argument("--name", required=True, help="results are written to results/<name>/")
-    p.add_argument("--langs", nargs="+", default=["en", "nl", "tr"])
+    p.add_argument("--langs", nargs="+", default=["en", "nl", "tr"], help="languages for minimal pairs")
+    p.add_argument("--bpb-sets", nargs="+", default=None,
+                   help="held-out sets for BPB (dirs of data/corpora); default: every dir with an eval.jsonl, "
+                        "e.g. en nl tr en-news")
+    p.add_argument("--update", action="store_true",
+                   help="keep an existing results/<name>/ and compute only the BPB sets and benchmarks it lacks")
     p.add_argument("--window", type=int, default=1024)
     p.add_argument("--stride", type=int, default=512)
     p.add_argument("--max-batch-tokens", type=int, default=2048, help="padded tokens per forward pass")
@@ -232,33 +237,44 @@ def main():
     if args.quick:
         args.max_docs, args.max_pairs = args.max_docs or 10, 200
 
-    device = pick_device()
-    tok, model = load_model(args.model, device)
-    print(f"{args.name}: {args.model} on {device}, {sum(p.numel() for p in model.parameters())/1e6:.0f}M params")
-
+    bpb_sets = args.bpb_sets or sorted(d.name for d in CORPORA.iterdir() if (d / "eval.jsonl").exists())
     out_dir = RESULTS / args.name
-    out_dir.mkdir(parents=True, exist_ok=True)
-    summary = {"name": args.name, "model": str(args.model), "device": device,
+    summary = {"name": args.name, "model": str(args.model), "device": pick_device(),
                "date": datetime.now().isoformat(timespec="seconds"),
                "settings": {k: v for k, v in vars(args).items() if k not in ("model", "name")},
                "bpb": {}, "minimal_pairs": {}}
     pair_scores = {}
+    if args.update and (out_dir / "summary.json").exists():
+        old = json.loads((out_dir / "summary.json").read_text())
+        summary["bpb"], summary["minimal_pairs"] = old.get("bpb", {}), old.get("minimal_pairs", {})
+        summary["updated_from"] = {k: old.get(k) for k in ("date", "device", "settings")}
+        if (out_dir / "pairs.json.gz").exists():
+            with gzip.open(out_dir / "pairs.json.gz", "rt", encoding="utf-8") as f:
+                pair_scores = json.load(f)
+    todo_bpb = [s for s in bpb_sets if s not in summary["bpb"]] if not args.skip_bpb else []
+    todo_pairs = [] if args.skip_pairs else [
+        (f"{lang}/{path.stem}", path) for lang in args.langs for path in sorted((PAIRS / lang).glob("*.jsonl"))
+        if f"{lang}/{path.stem}" not in summary["minimal_pairs"]]
+    if not todo_bpb and not todo_pairs:
+        print(f"{args.name}: nothing to do (all results present)")
+        return
+
+    device = summary["device"]
+    tok, model = load_model(args.model, device)
+    print(f"{args.name}: {args.model} on {device}, {sum(p.numel() for p in model.parameters())/1e6:.0f}M params")
+    out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
-    if not args.skip_bpb:
-        for lang in args.langs:
-            r = eval_bpb(tok, model, lang, device, args)
-            summary["bpb"][lang] = r
-            print(f"  BPB {lang}: {r['bpb']:.4f}  ({r['tokens_per_word']:.2f} tokens/word)")
+    for lang in todo_bpb:
+        r = eval_bpb(tok, model, lang, device, args)
+        summary["bpb"][lang] = r
+        print(f"  BPB {lang}: {r['bpb']:.4f}  ({r['tokens_per_word']:.2f} tokens/word)")
 
-    if not args.skip_pairs:
-        for lang in args.langs:
-            for path in sorted((PAIRS / lang).glob("*.jsonl")):
-                key = f"{lang}/{path.stem}"
-                r, scores = eval_pairs(tok, model, path, device, args)
-                summary["minimal_pairs"][key] = r
-                pair_scores[key] = scores
-                print(f"  {key}: {r['accuracy']:.3f} acc (macro {r['macro_accuracy']:.3f}, n={r['n']})")
+    for key, path in todo_pairs:
+        r, scores = eval_pairs(tok, model, path, device, args)
+        summary["minimal_pairs"][key] = r
+        pair_scores[key] = scores
+        print(f"  {key}: {r['accuracy']:.3f} acc (macro {r['macro_accuracy']:.3f}, n={r['n']})")
 
     summary["seconds"] = round(time.time() - t0)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))

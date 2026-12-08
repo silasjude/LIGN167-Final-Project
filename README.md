@@ -16,6 +16,10 @@ retokenization, and measure the target language, grammar, and English forgetting
 - **Text:** Wikipedia (20231101 dump), sampled uniformly over each wiki; articles under 150 words
   (bot stubs) dropped. 1M training words each for Dutch and Turkish; 200k held-out words each for
   English, Dutch and Turkish. Whole articles go to one split only.
+- **Second English held-out set (`en-news`):** 200k words of BBC News from January-June 2025.
+  Training on Dutch/Turkish *Wikipedia* also teaches Wikipedia's style, which can make English
+  Wikipedia BPB look better and hide forgetting; news is a different style, and 2025 articles
+  postdate both models' training data. Compare English forgetting on both sets.
 - **Grammar (minimal pairs):** BLiMP (en), BLiMP-NL (nl), TurBLiMP (tr), and MultiBLiMP
   (subject-verb agreement in all three, the one test that is the same across languages).
 
@@ -31,7 +35,8 @@ retokenization, and measure the target language, grammar, and English forgetting
 |---|---|
 | `scripts/prepare_corpora.py` | builds `data/corpora/` (deterministic) |
 | `scripts/prepare_minimal_pairs.py` | builds `data/minimal_pairs/` |
-| `scripts/eval_model.py` | BPB + minimal pairs for any model → `results/<name>/` |
+| `scripts/prepare_news_eval.py` | builds `data/corpora/en-news/` (BBC News 2025) |
+| `scripts/eval_model.py` | BPB + minimal pairs for any model → `results/<name>/` (`--update` adds only missing results) |
 | `scripts/train.py` | continued pretraining → `checkpoints/<name>/`, `results/<name>/train_log.jsonl` |
 | `scripts/run_cpt.sh` | trains + evaluates B, D, F, H; re-evaluates the base models |
 | `scripts/dsmlp_setup.sh` | one-time environment + data setup on DSMLP |

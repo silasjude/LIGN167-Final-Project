@@ -42,4 +42,5 @@ fi
 
 [ -f data/corpora/manifest.json ] || $PY scripts/prepare_corpora.py
 [ -f data/minimal_pairs/manifest.json ] || $PY scripts/prepare_minimal_pairs.py
+[ -f data/corpora/en-news/eval.jsonl ] || $PY scripts/prepare_news_eval.py
 echo "setup done"

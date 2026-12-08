@@ -15,6 +15,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
+export PYTHONUNBUFFERED=1  # so logs/*.log show progress live, not in 8 KB chunks
 if [ -z "${GEMMA_ARGS+set}" ]; then  # not given: pick from GPU memory
     gpu_gb=$($PY -c "import torch; print(torch.cuda.get_device_properties(0).total_memory // 2**30)" 2>/dev/null || echo 0)
     if [ "$gpu_gb" -ge 20 ]; then GEMMA_ARGS=""; else GEMMA_ARGS="--grad-checkpointing"; fi
@@ -23,6 +24,9 @@ echo "[$(date +%T)] GPU memory ${gpu_gb:-?} GB, Gemma args: '${GEMMA_ARGS}'"
 SMOL_ARGS=${SMOL_ARGS:-}
 ONLY=${ONLY:-}
 mkdir -p logs
+# Second English held-out set (BBC News 2025), see scripts/prepare_news_eval.py
+[ -f data/corpora/en-news/eval.jsonl ] || $PY scripts/prepare_news_eval.py > logs/prepare_news_eval.log 2>&1 \
+    || { echo "FAILED building data/corpora/en-news (see logs/prepare_news_eval.log)"; exit 1; }
 
 # Fail fast if Gemma (a gated model) is not accessible, rather than hours into the run.
 if ! $PY -c "from huggingface_hub import hf_hub_download as d; d('google/gemma-3-270m', 'config.json')" >/dev/null 2>&1; then
@@ -38,11 +42,14 @@ fail() {  # log_file: report a failed step loudly in this script's output, then 
 }
 
 evaluate() {  # name model_or_dir
-    if ! grep -q '"device": "cuda"' "results/$1/summary.json" 2>/dev/null; then
-        echo "[$(date +%T)] evaluating $1"
-        $PY scripts/eval_model.py --model "$2" --name "$1" > "logs/eval-$1.log" 2>&1 || fail "logs/eval-$1.log"
-        echo "[$(date +%T)] finished $1"
-        grep -E "BPB|acc" "logs/eval-$1.log" | sed 's/.*\r//' || true
+    # Results from another machine (e.g. a laptop) are redone in full on this GPU; results
+    # already from a GPU only get whatever is missing (e.g. a newly added held-out set).
+    local mode=""
+    grep -q '"device": "cuda"' "results/$1/summary.json" 2>/dev/null && mode="--update"
+    $PY scripts/eval_model.py --model "$2" --name "$1" $mode > "logs/eval-$1.log" 2>&1 || fail "logs/eval-$1.log"
+    if ! grep -q "nothing to do" "logs/eval-$1.log"; then
+        echo "[$(date +%T)] evaluated $1 ${mode:+(added missing results only)}"
+        tr '\r' '\n' < "logs/eval-$1.log" | grep -E "^  (BPB|[a-z]{2}/)" || true
     fi
 }
 
