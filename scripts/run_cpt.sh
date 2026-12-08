@@ -10,10 +10,12 @@
 #   bash scripts/run_cpt.sh                    # all of it
 #   ONLY=B-smollm2-nl bash scripts/run_cpt.sh  # one model
 #   GEMMA_ARGS="" bash scripts/run_cpt.sh      # GPU with >= 24 GB: skip activation checkpointing
+#   SMOL_ARGS="--grad-checkpointing" bash scripts/run_cpt.sh   # if SmolLM2 runs out of GPU memory
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
 GEMMA_ARGS=${GEMMA_ARGS:---grad-checkpointing}
+SMOL_ARGS=${SMOL_ARGS:-}
 ONLY=${ONLY:-}
 mkdir -p logs
 
@@ -40,8 +42,8 @@ if [ -z "$ONLY" ]; then
     evaluate base-smollm2 HuggingFaceTB/SmolLM2-135M
     evaluate base-gemma3 google/gemma-3-270m
 fi
-train B-smollm2-nl HuggingFaceTB/SmolLM2-135M nl
-train D-smollm2-tr HuggingFaceTB/SmolLM2-135M tr
+train B-smollm2-nl HuggingFaceTB/SmolLM2-135M nl $SMOL_ARGS
+train D-smollm2-tr HuggingFaceTB/SmolLM2-135M tr $SMOL_ARGS
 train F-gemma3-nl  google/gemma-3-270m        nl $GEMMA_ARGS
 train H-gemma3-tr  google/gemma-3-270m        tr $GEMMA_ARGS
 echo "[$(date +%T)] all done"
