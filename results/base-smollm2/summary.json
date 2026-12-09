@@ -2,13 +2,15 @@
   "name": "base-smollm2",
   "model": "HuggingFaceTB/SmolLM2-135M",
   "device": "cuda",
-  "date": "2026-12-07T17:51:29",
+  "date": "2026-12-08T11:47:29",
   "settings": {
     "langs": [
       "en",
       "nl",
       "tr"
     ],
+    "bpb_sets": null,
+    "update": true,
     "window": 1024,
     "stride": 512,
     "max_batch_tokens": 2048,
@@ -21,15 +23,15 @@
   },
   "bpb": {
     "en": {
-      "bpb": 0.955426033926385,
-      "nll_nats": 834273.8342174478,
+      "bpb": 0.9554260339263856,
+      "nll_nats": 834273.8342174483,
       "bytes": 1259755,
       "tokens": 322263,
       "words": 200788,
       "docs": 327,
       "tokens_per_word": 1.6049913341434747,
       "bytes_per_token": 3.9090897807070624,
-      "token_ppl": 13.313759849034376
+      "token_ppl": 13.313759849034394
     },
     "nl": {
       "bpb": 1.8488206385230483,
@@ -43,15 +45,26 @@
       "token_ppl": 28.501543830201328
     },
     "tr": {
-      "bpb": 1.9604968205130253,
-      "nll_nats": 2257540.164525893,
+      "bpb": 1.9604968205130264,
+      "nll_nats": 2257540.1645258944,
       "bytes": 1661284,
       "tokens": 757693,
       "words": 200899,
       "docs": 402,
       "tokens_per_word": 3.771512053320325,
       "bytes_per_token": 2.1925555601015185,
-      "token_ppl": 19.677816022628086
+      "token_ppl": 19.67781602262812
+    },
+    "en-news": {
+      "bpb": 0.9334955138016348,
+      "nll_nats": 769555.718958867,
+      "bytes": 1189330,
+      "tokens": 261500,
+      "words": 200841,
+      "docs": 278,
+      "tokens_per_word": 1.3020249849383343,
+      "bytes_per_token": 4.548107074569789,
+      "token_ppl": 18.969865575120586
     }
   },
   "minimal_pairs": {
@@ -334,5 +347,25 @@
       }
     }
   },
-  "seconds": 265
+  "updated_from": {
+    "date": "2026-12-07T17:51:29",
+    "device": "cuda",
+    "settings": {
+      "langs": [
+        "en",
+        "nl",
+        "tr"
+      ],
+      "window": 1024,
+      "stride": 512,
+      "max_batch_tokens": 2048,
+      "max_logit_elems": 268435456,
+      "max_docs": null,
+      "max_pairs": 16000,
+      "skip_bpb": false,
+      "skip_pairs": false,
+      "quick": false
+    }
+  },
+  "seconds": 152
 }

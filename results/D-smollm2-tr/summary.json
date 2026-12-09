@@ -1,14 +1,16 @@
 {
   "name": "D-smollm2-tr",
   "model": "checkpoints/D-smollm2-tr",
-  "device": "cuda",
-  "date": "2026-12-07T22:40:09",
+  "device": "mps",
+  "date": "2026-12-08T12:57:39",
   "settings": {
     "langs": [
       "en",
       "nl",
       "tr"
     ],
+    "bpb_sets": null,
+    "update": true,
     "window": 1024,
     "stride": 512,
     "max_batch_tokens": 2048,
@@ -21,37 +23,48 @@
   },
   "bpb": {
     "en": {
-      "bpb": 0.9953223073009764,
-      "nll_nats": 869111.0856396467,
+      "bpb": 0.995322176021485,
+      "nll_nats": 869110.9710069689,
       "bytes": 1259755,
       "tokens": 322263,
       "words": 200788,
       "docs": 327,
       "tokens_per_word": 1.6049913341434747,
       "bytes_per_token": 3.9090897807070624,
-      "token_ppl": 14.833676023065216
+      "token_ppl": 14.83367074655596
     },
     "nl": {
-      "bpb": 2.028109796271345,
-      "nll_nats": 1856919.645561556,
+      "bpb": 2.0281096127714937,
+      "nll_nats": 1856919.4775506922,
       "bytes": 1320919,
       "tokens": 505309,
       "words": 200798,
       "docs": 405,
       "tokens_per_word": 2.5165041484476935,
       "bytes_per_token": 2.6140816807141767,
-      "token_ppl": 39.44155878158007
+      "token_ppl": 39.44154566760572
     },
     "tr": {
-      "bpb": 1.4768353429791146,
-      "nll_nats": 1700597.0467701524,
+      "bpb": 1.4768351775421957,
+      "nll_nats": 1700596.856267171,
       "bytes": 1661284,
       "tokens": 757693,
       "words": 200899,
       "docs": 402,
       "tokens_per_word": 3.771512053320325,
       "bytes_per_token": 2.1925555601015185,
-      "token_ppl": 9.435137499759964
+      "token_ppl": 9.435135127530582
+    },
+    "en-news": {
+      "bpb": 0.9716669589755175,
+      "nll_nats": 801023.5230352436,
+      "bytes": 1189330,
+      "tokens": 261500,
+      "words": 200841,
+      "docs": 278,
+      "tokens_per_word": 1.3020249849383343,
+      "bytes_per_token": 4.548107074569789,
+      "token_ppl": 21.39564653922404
     }
   },
   "minimal_pairs": {
@@ -334,5 +347,25 @@
       }
     }
   },
-  "seconds": 268
+  "updated_from": {
+    "date": "2026-12-07T22:40:09",
+    "device": "cuda",
+    "settings": {
+      "langs": [
+        "en",
+        "nl",
+        "tr"
+      ],
+      "window": 1024,
+      "stride": 512,
+      "max_batch_tokens": 2048,
+      "max_logit_elems": 268435456,
+      "max_docs": null,
+      "max_pairs": 16000,
+      "skip_bpb": false,
+      "skip_pairs": false,
+      "quick": false
+    }
+  },
+  "seconds": 711
 }

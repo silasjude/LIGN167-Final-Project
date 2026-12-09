@@ -67,10 +67,18 @@ tail -f logs/run_cpt.out            # progress; per-model detail in logs/train-*
 
 If no GPU is free, queue the run instead; it starts by itself when one frees up (any GPU works;
 `-v a5000` etc. picks a model). From `dsmlp-login`:
-`launch-scipy-ml.sh -g 1 -c 4 -m 32 -B bash ~/LIGN167-Final-Project/scripts/dsmlp_job.sh`
+`launch-scipy-ml.sh -g 1 -c 4 -m 32 -B bash /home/$USER/LIGN167-Final-Project/scripts/dsmlp_job.sh`
 
 Containers stop after 6 hours by default. `run_cpt.sh` skips finished work, so if the container
 stops, start a new one and run it again. Your home directory (repo, data, checkpoints) persists.
+
+The home directory has a 10 GB quota, and containers fail to start once it is full. The `.venv`
+(~5 GB, mostly PyTorch's CUDA libraries) and the checkpoints (~0.55 GB per SmolLM2 model,
+~1.1 GB per Gemma model) take most of it. Move evaluated checkpoints to a laptop:
+`run_cpt.sh` recognises a trained model by `results/<name>/train_args.json` and won't retrain it.
+
+To update the code on DSMLP, use `bash scripts/dsmlp_pull.sh` instead of `git pull`: results are
+made on DSMLP and committed from a laptop, so a plain pull refuses to overwrite DSMLP's newer copy.
 
 To bring results back to your laptop:
 `scp -r <ucsd-username>@dsmlp-login.ucsd.edu:LIGN167-Final-Project/results/ .`

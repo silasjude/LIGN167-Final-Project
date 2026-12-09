@@ -4,8 +4,9 @@
 # machine so every number in the comparison comes from the same hardware.
 #
 # Safe to re-run (e.g. after a container time-out): finished steps are skipped.
-# A model counts as trained once checkpoints/<name>/config.json exists, and as
-# evaluated once results/<name>/summary.json was written on a CUDA GPU.
+# A model counts as trained once checkpoints/<name>/config.json or results/<name>/train_args.json
+# exists (checkpoints may be moved off DSMLP for the 10 GB quota), and as evaluated once
+# results/<name>/summary.json was written on a CUDA GPU.
 #
 #   bash scripts/run_cpt.sh                    # all of it
 #   ONLY=B-smollm2-nl bash scripts/run_cpt.sh  # one model
@@ -65,6 +66,12 @@ train() {  # name base_model lang [extra args]
     local name=$1 model=$2 lang=$3; shift 3
     [ -n "$ONLY" ] && [ "$ONLY" != "$name" ] && return
     if [ ! -f "checkpoints/$name/config.json" ]; then
+        # train.py writes results/<name>/train_args.json only once training has finished, so the
+        # checkpoint was moved off this machine (disk quota): don't retrain, and nothing to evaluate.
+        if [ -f "results/$name/train_args.json" ]; then
+            echo "[$(date +%T)] $name already trained; checkpoint not here, so skipping its evaluation"
+            return
+        fi
         echo "[$(date +%T)] training $name ($model on $lang)"
         $PY scripts/train.py --model "$model" --lang "$lang" --name "$name" "$@" > "logs/train-$name.log" 2>&1 \
             || fail "logs/train-$name.log"
