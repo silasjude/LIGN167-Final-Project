@@ -38,7 +38,9 @@ retokenization, and measure the target language, grammar, and English forgetting
 | `scripts/prepare_news_eval.py` | builds `data/corpora/en-news/` (BBC News 2025) |
 | `scripts/eval_model.py` | BPB + minimal pairs for any model → `results/<name>/` (`--update` adds only missing results) |
 | `scripts/train.py` | continued pretraining → `checkpoints/<name>/`, `results/<name>/train_log.jsonl` |
+| `scripts/retokenize.py` | extends a model's BPE vocabulary with target-language merges → `checkpoints/<name>-init/` |
 | `scripts/run_cpt.sh` | trains + evaluates B, D, F, H; re-evaluates the base models |
+| `scripts/run_retok.sh` | retokenizes, checks `-init` BPB, trains + evaluates A, C, E, G |
 | `scripts/dsmlp_setup.sh` | one-time environment + data setup on DSMLP |
 | `scripts/analyze.py` | `results/` → tables, significance tests and figures in `analysis/` (run locally) |
 
