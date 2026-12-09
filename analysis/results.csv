@@ -1,3 +1,7 @@
-model,family,trained_on,variant,bpb_en,tokens_per_word_en,bpb_nl,tokens_per_word_nl,bpb_tr,tokens_per_word_tr,acc_en/blimp,acc_en/multiblimp,acc_nl/blimp_nl,acc_nl/multiblimp,acc_tr/turblimp,acc_tr/multiblimp
-base-smollm2,SmolLM2-135M,-,Base,0.9554,1.605,1.8488,2.517,1.9605,3.772,0.8066,0.9825,0.5499,0.6775,0.5331,0.7121
-base-gemma3,Gemma 3 270M,-,Base,0.932,1.507,1.1871,1.877,1.2035,2.358,0.7947,0.9811,0.7351,0.91,0.8007,0.7998
+model,family,trained_on,variant,bpb_en,tokens_per_word_en,bpb_en-news,tokens_per_word_en-news,bpb_nl,tokens_per_word_nl,bpb_tr,tokens_per_word_tr,acc_en/blimp,acc_en/multiblimp,acc_nl/blimp_nl,acc_nl/multiblimp,acc_tr/turblimp,acc_tr/multiblimp
+base-smollm2,SmolLM2-135M,-,Base,0.9554,1.605,0.9335,1.302,1.8488,2.517,1.9605,3.772,0.8066,0.9825,0.5499,0.6775,0.5331,0.7121
+base-gemma3,Gemma 3 270M,-,Base,0.932,1.507,0.8686,1.271,1.1871,1.877,1.2035,2.358,0.7947,0.9811,0.7351,0.91,0.8007,0.7998
+B-smollm2-nl,SmolLM2-135M,Dutch,CPT,0.994,1.605,0.9692,1.302,1.495,2.517,2.0945,3.772,0.792,0.9798,0.5893,0.7531,0.514,0.6942
+D-smollm2-tr,SmolLM2-135M,Turkish,CPT,0.9953,1.605,0.9717,1.302,2.0281,2.517,1.4768,3.772,0.793,0.973,0.5219,0.6014,0.6263,0.6994
+F-gemma3-nl,Gemma 3 270M,Dutch,CPT,1.0045,1.507,0.9529,1.271,1.1491,1.877,1.3524,2.358,0.7956,0.9757,0.7469,0.9058,0.7391,0.7732
+H-gemma3-tr,Gemma 3 270M,Turkish,CPT,1.0064,1.507,0.9564,1.271,1.3792,1.877,1.1257,2.358,0.7845,0.9582,0.6969,0.8427,0.8255,0.7859
