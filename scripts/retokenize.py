@@ -200,19 +200,26 @@ def main():
     cand_tok = base_tok.train_new_from_iterator(texts, vocab_size=cand_vocab_size)
     cand_json = json.loads(cand_tok.backend_tokenizer.to_str())
 
+    cand_vocab = cand_json["model"]["vocab"]
     pool_limit = args.pool_mult * args.add_tokens
     vocab = dict(base_vocab)
     candidates = []
+    skipped_non_alpha = 0
     for m in cand_json["model"]["merges"]:
         a, b = parse_merge(m)
         ab = a + b
         if a in vocab and b in vocab and ab not in vocab:
+            decoded = cand_tok.decode([cand_vocab[ab]], skip_special_tokens=True)
+            if "\ufffd" in decoded or not any(c.isalpha() for c in decoded):
+                skipped_non_alpha += 1
+                continue
             vocab[ab] = start_id + len(candidates)
             candidates.append((a, b, ab))
             if len(candidates) >= pool_limit:
                 break
     exhausted_pool = len(candidates) < pool_limit
-    print(f"Collected {len(candidates)} eligible candidate merges (pool_limit={pool_limit}, exhausted={exhausted_pool})")
+    print(f"Collected {len(candidates)} eligible candidate merges (skipped_non_alpha={skipped_non_alpha}, "
+          f"pool_limit={pool_limit}, exhausted={exhausted_pool})")
 
     # Iterate-and-prune from leaves up until convergence
     kept = list(candidates)
