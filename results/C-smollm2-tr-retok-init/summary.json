@@ -1,0 +1,72 @@
+{
+  "name": "C-smollm2-tr-retok-init",
+  "model": "checkpoints/C-smollm2-tr-retok-init",
+  "device": "cuda",
+  "date": "2026-12-09T16:27:53",
+  "settings": {
+    "langs": [
+      "en",
+      "nl",
+      "tr"
+    ],
+    "bpb_sets": null,
+    "update": false,
+    "window": 1024,
+    "stride": 512,
+    "max_batch_tokens": 2048,
+    "max_logit_elems": 268435456,
+    "max_docs": null,
+    "max_pairs": 16000,
+    "skip_bpb": false,
+    "skip_pairs": true,
+    "quick": false
+  },
+  "bpb": {
+    "en": {
+      "bpb": 0.976638587282125,
+      "nll_nats": 852796.5430334386,
+      "bytes": 1259755,
+      "tokens": 321153,
+      "words": 200788,
+      "docs": 327,
+      "tokens_per_word": 1.5994631153256171,
+      "bytes_per_token": 3.9226007541576755,
+      "token_ppl": 14.230981472838625
+    },
+    "en-news": {
+      "bpb": 0.9414923889911363,
+      "nll_nats": 776148.1888153304,
+      "bytes": 1189330,
+      "tokens": 261168,
+      "words": 200841,
+      "docs": 278,
+      "tokens_per_word": 1.3003719360090817,
+      "bytes_per_token": 4.5538886846780615,
+      "token_ppl": 19.52771902387773
+    },
+    "nl": {
+      "bpb": 2.029304230652661,
+      "nll_nats": 1858013.2592663357,
+      "bytes": 1320919,
+      "tokens": 499861,
+      "words": 200798,
+      "docs": 405,
+      "tokens_per_word": 2.489372404107611,
+      "bytes_per_token": 2.6425726351925833,
+      "token_ppl": 41.14324923999867
+    },
+    "tr": {
+      "bpb": 2.7065476472614707,
+      "nll_nats": 3116628.375503777,
+      "bytes": 1661284,
+      "tokens": 567710,
+      "words": 200899,
+      "docs": 402,
+      "tokens_per_word": 2.8258478140757295,
+      "bytes_per_token": 2.9262898310757253,
+      "token_ppl": 242.21474078689667
+    }
+  },
+  "minimal_pairs": {},
+  "seconds": 136
+}
