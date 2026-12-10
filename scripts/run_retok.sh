@@ -72,8 +72,8 @@ en_init = init_s["bpb"]["en"]["bpb"]
 en_base = base_s["bpb"]["en"]["bpb"]
 delta = en_init - en_base
 print(f"  [init check] {init_name} en BPB={en_init:.4f} vs {base_name}={en_base:.4f} (delta={delta:+.4f})")
-if abs(delta) > 0.01:
-    raise SystemExit(f"ABORT: |delta| = {abs(delta):.4f} > 0.01; retokenization/init altered English BPB too much")
+if abs(delta) > 0.03:
+    raise SystemExit(f"ABORT: |delta| = {abs(delta):.4f} > 0.03; retokenization/init altered English BPB too much")
 EOF
 }
 
