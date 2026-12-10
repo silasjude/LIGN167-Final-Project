@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llcrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{English} & \multicolumn{2}{c}{Dutch} & \multicolumn{2}{c}{Turkish} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Model & Data & Retok & BLiMP & Multi & BLiMP-NL & Multi & TurBLiMP & Multi \\
+\textit{Pairs} & & & \textit{16,000} & \textit{741} & \textit{8,364} & \textit{2,155} & \textit{15,150} & \textit{1,733} \\
+\midrule
+\multicolumn{9}{l}{\textit{SmolLM2-135M}} \\
+Base & -- &  & 80.7 & 98.2 & 55.0 & 67.7 & 53.3 & 71.2 \\
+B & nl &  & 79.2$^{\ast\ast\ast}_{\downarrow}$ & 98.0 & \textbf{58.9}$^{\ast\ast\ast}$ & \textbf{75.3}$^{\ast\ast\ast}$ & 51.4$^{\ast\ast\ast}_{\downarrow}$ & 69.4$^{\ast}_{\downarrow}$ \\
+A & nl & \checkmark & 79.3$^{\ast\ast\ast}_{\downarrow}$ & 97.7 & \textbf{57.5}$^{\ast\ast\ast}$ & \textbf{66.0} & 50.9$^{\ast\ast\ast}_{\downarrow}$ & 67.1$^{\ast\ast\ast}_{\downarrow}$ \\
+D & tr &  & 79.3$^{\ast\ast\ast}_{\downarrow}$ & 97.3 & 52.2$^{\ast\ast\ast}_{\downarrow}$ & 60.1$^{\ast\ast\ast}_{\downarrow}$ & \textbf{62.6}$^{\ast\ast\ast}$ & \textbf{69.9} \\
+C & tr & \checkmark & 79.8$^{\ast\ast\ast}_{\downarrow}$ & 97.7 & 52.2$^{\ast\ast\ast}_{\downarrow}$ & 59.4$^{\ast\ast\ast}_{\downarrow}$ & \textbf{57.4}$^{\ast\ast\ast}$ & \textbf{69.6} \\
+\midrule
+\multicolumn{9}{l}{\textit{Gemma 3 270M}} \\
+Base & -- &  & 79.5 & 98.1 & 73.5 & 91.0 & 80.1 & 80.0 \\
+F & nl &  & 79.6 & 97.6 & \textbf{74.7}$^{\ast\ast}$ & \textbf{90.6} & 73.9$^{\ast\ast\ast}_{\downarrow}$ & 77.3$^{\ast\ast}_{\downarrow}$ \\
+E & nl & \checkmark & 79.4 & 97.4 & \textbf{74.3} & \textbf{91.4} & 75.7$^{\ast\ast\ast}_{\downarrow}$ & 77.6$^{\ast\ast}_{\downarrow}$ \\
+H & tr &  & 78.5$^{\ast\ast\ast}_{\downarrow}$ & 95.8$^{\ast\ast\ast}_{\downarrow}$ & 69.7$^{\ast\ast\ast}_{\downarrow}$ & 84.3$^{\ast\ast\ast}_{\downarrow}$ & \textbf{82.6}$^{\ast\ast\ast}$ & \textbf{78.6} \\
+G & tr & \checkmark & 78.9$^{\ast}_{\downarrow}$ & 96.2$^{\ast\ast}_{\downarrow}$ & 70.6$^{\ast\ast\ast}_{\downarrow}$ & 84.8$^{\ast\ast\ast}_{\downarrow}$ & \textbf{81.3}$^{\ast\ast\ast}$ & \textbf{78.5} \\
+\bottomrule
+\end{tabular}
+\caption{Minimal-pair accuracy (\%; chance = 50). Multi = MultiBLiMP 1.0 agreement pairs, the only benchmark built the same way in all three languages. English BLiMP: a 16,000-pair subset stratified over its 67 paradigms. Bold: the model's training language. Stars: change from the same family's base model, exact McNemar test ($^{\ast}p<.05$, $^{\ast\ast}p<.01$, $^{\ast\ast\ast}p<.001$; uncorrected); $\downarrow$ marks a significant decrease.}
+\label{tab:grammar}
+\end{table*}

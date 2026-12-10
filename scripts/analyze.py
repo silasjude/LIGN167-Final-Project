@@ -194,13 +194,16 @@ def write_tables(models, out):
                          ["| " + " | ".join(l) + " |" for l in lines]) + "\n"
 
     head = ["Model", "Trained on", "Condition"]
+    # format from the unrounded values (rounding the CSV's 4-decimal values again can be off by 0.001)
     lines = [[r["family"], r["trained_on"], r["variant"]] +
-             [f"{r[f'bpb_{k}']:.3f}" if f"bpb_{k}" in r else "" for k in bpb_sets] for r in rows]
+             [f"{m['summary']['bpb'][k]['bpb']:.3f}" if k in m["summary"]["bpb"] else "" for k in bpb_sets]
+             for r, m in zip(rows, ordered)]
     (out / "results_bpb.md").write_text(
         "Bits per byte on held-out text (lower is better). Compare within a column only.\n\n" +
         md_table(head + [LANG_LABEL[k] for k in bpb_sets], lines))
     lines = [[r["family"], r["trained_on"], r["variant"]] +
-             [f"{r[f'acc_{b}']:.3f}" if f"acc_{b}" in r else "" for b in benches] for r in rows]
+             [f"{m['summary']['minimal_pairs'][b]['accuracy']:.3f}" if b in m["summary"]["minimal_pairs"] else ""
+              for b in benches] for r, m in zip(rows, ordered)]
     (out / "results_grammar.md").write_text(
         "Minimal-pair accuracy (share of pairs where the grammatical sentence is more probable; "
         "0.5 = chance).\n\n" + md_table(head + [BENCH_LABEL[b] for b in benches], lines))
@@ -256,6 +259,17 @@ def write_tables(models, out):
 
 
 def write_phenomena(models, out):
+    rows = phenomena_rows(models)
+    if rows:
+        with open(out / "phenomena_changes.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    return rows
+
+
+def phenomena_rows(models):
+    """Accuracy change vs base per grammatical phenomenon, for every trained model and benchmark."""
     rows = []
     for m in trained(models):
         base = base_of(models, m)
@@ -280,11 +294,6 @@ def write_phenomena(models, out):
                 rows.append({"model": m["name"], "benchmark": b, "phenomenon": p, "n": n,
                              "base_acc": round(bc / n, 4), "model_acc": round(mc / n, 4),
                              "change": round((mc - bc) / n, 4)})
-    if rows:
-        with open(out / "phenomena_changes.csv", "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0]))
-            w.writeheader()
-            w.writerows(rows)
     return rows
 
 

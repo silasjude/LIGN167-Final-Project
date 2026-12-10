@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{English} & & \\ \cmidrule(lr){4-5}
+Model & Data & Retok & Wiki & News & Dutch & Turkish \\
+\midrule
+\multicolumn{7}{l}{\textit{SmolLM2-135M}} \\
+Base & -- &  & 0.955 & 0.933 & 1.849 & 1.960 \\
+B & nl &  & 0.994 & 0.969 & \textbf{1.495} & 2.094 \\
+A & nl & \checkmark & 1.002 & 0.971 & \textbf{1.589} & 2.199 \\
+D & tr &  & 0.995 & 0.972 & 2.028 & \textbf{1.477} \\
+C & tr & \checkmark & 1.000 & 0.971 & 2.116 & \textbf{1.609} \\
+\midrule
+\multicolumn{7}{l}{\textit{Gemma 3 270M}} \\
+Base & -- &  & 0.932 & 0.869 & 1.187 & 1.203 \\
+F & nl &  & 1.004 & 0.953 & \textbf{1.149} & 1.352 \\
+E & nl & \checkmark & 1.011 & 0.958 & \textbf{1.156} & 1.359 \\
+H & tr &  & 1.006 & 0.956 & 1.379 & \textbf{1.126} \\
+G & tr & \checkmark & 1.010 & 0.964 & 1.376 & \textbf{1.147} \\
+\bottomrule
+\end{tabular}
+\caption{Bits per byte on held-out text (lower is better; compare within a column). Bold: the language the model was trained on. Every trained model differs from its base model in every column (95\% paired bootstrap CIs exclude 0; Appendix Table~\ref{tab:bpb-changes}).}
+\label{tab:bpb}
+\end{table}

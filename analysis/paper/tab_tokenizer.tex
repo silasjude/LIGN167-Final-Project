@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Tokens per word} & \multicolumn{4}{c}{Target-language BPB} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-9}
+Model & Tokenizer & English & Dutch & Turkish & Base & + new tokens & Retok + CPT & CPT only \\
+\midrule
+\multicolumn{9}{l}{\textit{SmolLM2-135M}} \\
+-- & original & 1.60 & 2.52 & 3.77 & & & & \\
+A & + Dutch & 1.60 & 2.13 & 3.71 & 1.849 & 2.287 & 1.589 & 1.495 \\
+C & + Turkish & 1.60 & 2.49 & 2.83 & 1.960 & 2.707 & 1.609 & 1.477 \\
+\midrule
+\multicolumn{9}{l}{\textit{Gemma 3 270M}} \\
+-- & original & 1.51 & 1.88 & 2.36 & & & & \\
+E & + Dutch & 1.50 & 1.86 & 2.35 & 1.187 & 1.237 & 1.156 & 1.149 \\
+G & + Turkish & 1.50 & 1.87 & 2.27 & 1.203 & 1.339 & 1.147 & 1.126 \\
+\bottomrule
+\end{tabular}
+\caption{Retokenization. Tokens per word on the held-out sets for each tokenizer (the extended tokenizers add up to 8,192 target-language tokens). Target-language BPB for the base model, after adding the new tokens but before training, after training (Retok + CPT), and for the same training without new tokens (CPT only).}
+\label{tab:tokenizer}
+\end{table*}

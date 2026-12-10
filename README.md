@@ -43,6 +43,7 @@ retokenization, and measure the target language, grammar, and English forgetting
 | `scripts/run_retok.sh` | retokenizes, checks `-init` BPB, trains + evaluates A, C, E, G |
 | `scripts/dsmlp_setup.sh` | one-time environment + data setup on DSMLP |
 | `scripts/analyze.py` | `results/` → tables, significance tests and figures in `analysis/` (run locally) |
+| `scripts/paper_assets.py` | ACL-sized figures + LaTeX tables in `analysis/paper/` (`snippets.tex` shows how to include them) |
 
 `data/` and `checkpoints/` are not in git; `results/` is.
 

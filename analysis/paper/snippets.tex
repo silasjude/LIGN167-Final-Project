@@ -1,0 +1,53 @@
+%% Preamble:  \usepackage{booktabs}  \usepackage{amssymb}  \usepackage{graphicx}
+%% Copy analysis/paper/ next to the .tex file (or adjust the paths below).
+
+%% ---------- main text
+\input{paper/tab_bpb}
+\input{paper/tab_grammar}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{paper/fig_training_curves.pdf}
+  \caption{Bits per byte during continued pretraining, on the training language (left two panels) and on
+  English Wikipedia (right two). Monitored every 25 steps on the first 20 held-out articles of each set;
+  final values in Table~\ref{tab:bpb} use the full held-out sets. Retokenized models start higher because
+  the new tokens' embeddings are untrained, and do not catch up within two epochs.}
+  \label{fig:curves}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{paper/fig_english_forgetting.pdf}
+  \caption{English forgetting: change in English BPB relative to each family's base model, on Wikipedia
+  (filled) and on BBC News from 2025 (open), which is outside the training style and postdates both base models.
+  Lines: 95\% paired bootstrap confidence intervals over documents.}
+  \label{fig:forgetting}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{paper/fig_turblimp_phenomena.pdf}
+  \caption{TurBLiMP accuracy change from the base model per phenomenon, in percentage points (blue = better,
+  red = worse), for models trained on Turkish (left) and on Dutch (right).}
+  \label{fig:turblimp}
+\end{figure*}
+
+%% ---------- appendix
+\input{paper/tab_bpb_changes}
+\input{paper/tab_tokenizer}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{paper/fig_target_bpb_change.pdf}
+  \caption{Change in Dutch and Turkish BPB relative to the base model, for every trained model: the language it
+  was trained on and the other one. Lines: 95\% paired bootstrap confidence intervals.}
+  \label{fig:target-change}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{paper/fig_blimpnl_phenomena.pdf}
+  \caption{BLiMP-NL accuracy change from the base model per phenomenon, in percentage points, for models trained
+  on Dutch (left) and on Turkish (right).}
+  \label{fig:blimpnl}
+\end{figure*}
