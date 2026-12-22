@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[preprint]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{stfloats}
+\usepackage{float}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\title{Cross-Lingual Transfer Learning for Small Language Models: Monolinguality vs Multilinguality}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+
+
+\author{Nayan Bhatnagar\\
+ \\\And
+  Daniel Du \\
+  \\\And
+  Leher Gulati
+  \\\And
+  Silas Jude
+  \\\And
+  Ashmina Pimentel-J
+  }
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Much has been studied about the cross-lingual transferability property of models, its use, and its limitations. Here, we test the cross-lingual transferability of two pre-existing text-based small Language Models, one Multilingual, and one English-oriented by introducing them to new data from another target language. This comparison investigates if prior exposure and fine-tuning of a model to multiple other languages provides an advantage when learning a different language compared to a model that has a monolingual focus. [Revise to be more conclusive with the findings when we're done.] 
+\end{abstract}
+
+\section{Introduction}
+An important property of language models is their ability to apply knowledge learned from one language to apply to another. This transfer of lexical embeddings, syntax structures, grammatical rules, and sentence coherence has been helpful especially in enhancing the natural language processing of low-resourced target languages. We may utilize the understanding capabilities of a language model in a high-resource language to extend its performance in a low-resource language \citep{xu2025}. Naturally, the ability of a pre-trained model to have its intended effect with this method has much to do with the specific training methods, data, and fine-tuning methods it has been subjected to. For our purposes, we focus on the pre-trained model's exposure to multiple languages and its application to downstream tasks. Will added training on multiple languages be advantageous or disadvantageous for a small language model's performance in a new target language? Will retokenization of the data improve the performance in either case?
+
+\section{Background}
+%what is a monolingual vs multilingual model, their properties, their limitations
+
+%explain cross transfer learning. 
+%explain retokenization
+%explain why this matters and what having smaller language models means for our results. 
+%include studies that have already been done, just need to rewrite this to fit the prompt more:
+
+ There has been a decent body of research on cross-lingual transferability, including those which use Multilingual LMs to test performance in low-resource languages. For example, one study built BuzzASR \citep{singh2026buzzasr} by fine-tuning multilingual ASR models in a way similar to what we propose to do with text-based models except they focused on models for automatic speech recognition. They found that it could outperform the original model in many languages, suggesting that proper fine-tuning on a large multilingual model can help increase performance when there is less data available for a target language. There is also research on understanding cross-lingual transferability better, such as \citet{arnett2025acquisition}, which addresses some of the effects of bilingual training of LMs, including testing various languages and finding that transferability is affected by how similar the two languages are.
+ 
+Studies have also been done on how to adapt a monolingual model to other languages, such as \citet{devries2021good}, who specifically examined how to effectively adapt English models to other languages. They adapted English GPT-2 to Italian and Dutch by ``retraining lexical embeddings without tuning the Transformer layers.'' Their method used a preexisting monolingual LM for which they adapted to their target languages, similar to our proposal. What they found was that their retraining allowed for a model better tuned for Italian and Dutch, but still needed further fine tuning. They also found no significant difference in their adapted LM’s performance on Dutch vs Italian despite Dutch being ``genetically closer to English.'' Finally, \citet{ding2026crosslingual}, a study which provides an overview of prior transferability research, examines and summarizes recent developments in cross lingual transferability, finding that prior research shows that transferability greatly increases with more similar languages, higher quality data, and more effective fine-tuning strategies.
+
+
+\section{Methods}
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{clcrr}
+\toprule
+Model & Target & Retok. & Train tokens & Steps \\
+\midrule
+\multicolumn{5}{l}{\textsc{SmolLM2-135M} \,(English-only, 49k vocab.)} \\
+\textbf{A} & Dutch & \checkmark & 2.17M & 264 \\
+\textbf{B} & Dutch & -- & 2.58M & 314 \\
+\addlinespace[2pt]
+\textbf{C} & Turkish & \checkmark & 2.79M & 340 \\
+\textbf{D} & Turkish & -- & 3.80M & 462 \\
+\midrule
+\multicolumn{5}{l}{\textsc{Gemma 3 270M} \,(multilingual, 262k vocab.)} \\
+\textbf{E} & Dutch & \checkmark & 1.94M & 236 \\
+\textbf{F} & Dutch & -- & 1.96M & 238 \\
+\addlinespace[2pt]
+\textbf{G} & Turkish & \checkmark & 2.26M & 274 \\
+\textbf{H} & Turkish & -- & 2.36M & 286 \\
+\bottomrule
+\end{tabular}
+\caption{The eight trained models. Each continues pretraining its base model on 1M words of Wikipedia in the target language for two epochs; retokenized models (Retok.) first add up to 8,192 target-language tokens to the vocabulary. Train tokens: the training text in the model's own tokenization, so retokenized models take fewer optimizer steps over the same text.}
+\label{tab:models}
+\end{table}
+
+We chose two base models, and trained a total of 8 new models, seen in Table 1. Each was trained on 1M words of Wikipedia text in their target language (Dutch or Turkish, 1841 and 1844 articles respectively). Each model was trained on the same amount of text regardless of tokenization, which could vary. Each article for a given language was wrapped in <BOS> and <EOS> tokens and joined, then cut into 1024-token sequences.
+For models A, C, E, and G, we extended the existing tokenizer with up to 8192 target-language merges from a BPE \citep{sennrich2016bpe} tokenizer trained on the same 1M words. All tokenizations made minimal changes to English tokenization (see Table 2), allowing us to directly compare English forgetting metrics across retokenized and plain models.
+
+We ran the same continued pretraining framework on all 8 models, with all parameters pre-selected and not tuned after training began. We updated both embeddings and transformer layers, optimizing next-token prediction over all tokens with AdamW \citep{loshchilov2019adamw} ($\beta = (0.9, 0.95)$, weight decay 0.01) for two epochs, with 16 sequences per step. We used a learning rate of $10^{-4}$ peak after the first 5\% of steps, then cosine decay to $10^{-5}$. We ran 2 epochs with sequences reshuffled each epoch (seed 0) for 236–462 steps per model. We ran full evaluations on only the final checkpoint. Each model trained on a single NVIDIA GTX 1080 Ti (11 GB) on UCSD's DSMLP cluster. 
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Tokens per word} & \multicolumn{4}{c}{Target-language BPB} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-9}
+Model & Tokenizer & English & Dutch & Turkish & Base & + new tokens & Retok + CPT & CPT only \\
+\midrule
+\multicolumn{9}{l}{\textit{SmolLM2-135M}} \\
+-- & original & 1.60 & 2.52 & 3.77 & & & & \\
+A & + Dutch & 1.60 & 2.13 & 3.71 & 1.849 & 2.287 & 1.589 & 1.495 \\
+C & + Turkish & 1.60 & 2.49 & 2.83 & 1.960 & 2.707 & 1.609 & 1.477 \\
+\midrule
+\multicolumn{9}{l}{\textit{Gemma 3 270M}} \\
+-- & original & 1.51 & 1.88 & 2.36 & & & & \\
+E & + Dutch & 1.50 & 1.86 & 2.35 & 1.187 & 1.237 & 1.156 & 1.149 \\
+G & + Turkish & 1.50 & 1.87 & 2.27 & 1.203 & 1.339 & 1.147 & 1.126 \\
+\bottomrule
+\end{tabular}
+\caption{Retokenization. Tokens per word on the held-out sets for each tokenizer (the extended tokenizers add up to 8,192 target-language tokens). Target-language bits per byte for the base model, after adding the new tokens but before continued pre-training, after training (Retok + CPT), and for the same continued pre-training without new tokens (CPT only).}
+\label{tab:tokenizer}
+\end{table*}
+
+\subsection{Data}
+
+Our primary source for both training and held-out data was Wikipedia text, from Dutch, English, and Turkish Wikipedia entries, drawn at random from across the site in order to eliminate age biases. Stub articles under 150 words were cut, and articles over 5000 words were trimmed, as well as reference sections. We also gathered and cleaned a second held-out dataset of 200k English words from BBC News in 2025, postdating the initial training of both models we used. This secondary testing set allowed us to better measure English forgetting, as models fine-tuned on Dutch or Turkish Wikipedia may maintain higher-than-expected performance on English Wikipedia text by learning the formatting and style of Wikipedia.
+
+\subsection{Models}
+
+The two base models selected were SmolLM2-135M \citep{allal2025smollm2} and Gemma 3 270M \citep{gemma2025gemma3}. SmolLM2-135M was pretrained on near-monolingual English data, with a 49,152 token vocabulary. The Gemma model was pretrained on multilingual data. The specific split is not disclosed so far as we could tell, but as the base model's multilingual performance is significantly better than the SmolLM model while performing similarly on English we can infer that it has seen some amount of both Dutch and Turkish. It has a base vocabulary of 262,144 tokens.
+
+\subsection{Code}
+The full data gathering, training, and evaluation scripts as well as additional visualizations can be found at \href{https://github.com/silasjude/LIGN167-Final-Project.git}{github.com/silasjude/LIGN167-Final-Project}.
+
+\subsection{Evaluation}
+
+Our held-out evaluation sets were 200k words each of English BBC News articles and English, Dutch, and Turkish Wikipedia articles. Each was tokenized according to each model's own tokenizer with a BOS token in front. They were scored on negative log likelihood in windows of 1024 tokens each, with the window sliding forward 512 tokens at a time, giving each window after the first 512 tokens of context. Each token is still scored only once. We then took the total $NLL$ over each article and summed for a total over the corpus, then calculated bits per byte as:
+
+\centerline{$BPB=\frac{(\frac{NLL_{total}}{ln(2)})}{UTF}$}
+
+with $UTF$ being the total UTF-8 bytes of the original corpus text, making it comparable across different retokenized models.
+
+Each model was tested on each evaluation set. The target language, being the language the model was tuned on (Dutch or Turkish), in order to evaluate how well the target language was learned, the other non-English language, in order to see interference, and both English datasets to measure forgetting.
+
+Models were also evaluated during training, before the first step and after each 25 optimizer steps. This evaluation used the same bits per byte procedure, on the first 20 held-out articles of the target language and English Wikipedia. This training did not impact the training at all; although the data were seen, they were just used to plot our training curves and evaluate the changes in target language performance and forgetting throughout training.
+
+We also evaluated grammatical learning and forgetting on the target language and English via minimal pair sentence structures, i.e. sentences with one-word differences in which one is grammatical and the other is not (compare \textit{"Alicia is exiting those art galleries."} vs. \textit{"That movie is exiting those art galleries."}). Models are considered correct on a pair if they give the grammatical sentence a higher likelihood, and incorrect otherwise. They are scored on the proportion of pairs they are correct on, therefore giving a chance baseline of 0.50. We had four such minimal pair benchmarks:
+
+BLiMP \citep[Benchmark of Linguistic Minimal Pairs;][]{warstadt2020blimp} for English, BLiMP-NL \citep{suijkerbuijk2025blimpnl} for Dutch, TurBLiMP \citep{basar2025turblimp} for Turkish, and MultiBLiMP 1.0 \citep{jumelet2026multiblimp} containing all three languages.
+
+The original BLiMP dataset has 67,000 pairs, spread across 67 paradigms such as subject-verb agreement and binding generated from expert-written templates. We scored on a reduced subset of 16,000 pairs drawn evenly from each paradigm. The rest were used in whole, after removing duplicates. We used 8364 pairs from BLiMP-NL, over 22 Dutch grammatical phenomena, generated by hand by linguists and checked against native speakers' acceptability judgments. We used 15,150 pairs from TurBLiMP over 16 phenomena, generated with a hybrid manual-semiautomated approach with human verification. MultiBLiMP contains automatically generated subject-verb/predicate agreement pairs in person and number, of which we used 741 in English, 2155 in Dutch, and 1733 in Turkish.
+
+BLiMP was used to measure English grammatical forgetting, while BLiMP-NL and TurBLiMP were used for target language evaluation. Because the pairs were built in the same way for each language, MultiBLiMP was the best suited to cross-linguistic comparison. Each base (non-retokenized) and trained model was evaluated on BLiMP, MultiBLiMP, and the target language.
+
+BPB was compared as change from the base model, with a paired bootstrap 95\% confidence interval over documents, from 2,000 resamples \citep{efron1993bootstrap}. For minimal-pair accuracy, we compare each trained model with its base model on the same pairs using an exact McNemar test \citep{mcnemar1947}. Under the null hypothesis, pairs whose correctness changed are equally likely to change in either direction, so the number that improved is tested against a Binomial($n, 0.5$), where n is the number of changed pairs (two-sided).
+
+
+\section{Results}
+
+\begin{figure}[H]
+  \includegraphics[width=0.9\columnwidth]{fig_english_forgetting.pdf}
+  \caption{English forgetting: change in English BPB relative to each family's base model, on Wikipedia (filled) and on BBC News from 2025 (open). Lines: 95\% paired bootstrap confidence intervals over documents.}
+  \label{fig:chart}
+\end{figure}
+
+\begin{figure*}[!b]
+  \centering
+  \includegraphics[width=1\textwidth]{fig_target_bpb_change.pdf}
+  \caption{Change in Dutch and Turkish BPB relative to the base model, for every trained model: the language it was trained on and the other. Lines: 95\% paired bootstrap confidence intervals.}
+  \label{fig:chart}
+\end{figure*}
+
+We compared each trained model against its base model, i.e. models A, B, C, and D to base SmolLM2-135M and models E, F, G, and H to base Gemma 3 270M. Evaluation was on bits per byte (BPB) and accuracy from BLiMP. Lower BPB scores are better, and they are only directly comparable within a single held-out set due to stylistic and predictability differences.
+
+SmolLM2 was improved in target language performance significantly more than Gemma. In Figure 2, it improved by -19\% BPB on Dutch and -25\% BPB on Turkish, compared to -3\% and -7\% for Gemma. Gemma-based models are still better at both Dutch and Turkish, but SmolLM2 closes much of the gap. Training on either Dutch or Turkish also consistently hurts performance on the other.
+
+Every model trained on both Dutch and Turkish experienced some degree of English forgetting on both English datasets (Figure 1), with Gemma models' BPB performance getting 8-11\% worse and SmolLM2 models' approximately 4\% worse. Gemma also performed noticeable worse on held-out BBC News data compared to Wikipedia data, indicating that it was able to learn Wikipedia's style to some degree and vindicating the use of the secondary test set. 
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llcrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{English} & \multicolumn{2}{c}{Dutch} & \multicolumn{2}{c}{Turkish} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Model & Data & Retok & BLiMP & Multi & BLiMP-NL & Multi & TurBLiMP & Multi \\
+\textit{Pairs} & & & \textit{16,000} & \textit{741} & \textit{8,364} & \textit{2,155} & \textit{15,150} & \textit{1,733} \\
+\midrule
+\multicolumn{9}{l}{\textit{SmolLM2-135M}} \\
+Base & -- &  & 80.7 & 98.2 & 55.0 & 67.7 & 53.3 & 71.2 \\
+B & nl &  & 79.2$^{\ast\ast\ast}_{\downarrow}$ & 98.0 & \textbf{58.9}$^{\ast\ast\ast}$ & \textbf{75.3}$^{\ast\ast\ast}$ & 51.4$^{\ast\ast\ast}_{\downarrow}$ & 69.4$^{\ast}_{\downarrow}$ \\
+A & nl & \checkmark & 79.3$^{\ast\ast\ast}_{\downarrow}$ & 97.7 & \textbf{57.5}$^{\ast\ast\ast}$ & \textbf{66.0} & 50.9$^{\ast\ast\ast}_{\downarrow}$ & 67.1$^{\ast\ast\ast}_{\downarrow}$ \\
+D & tr &  & 79.3$^{\ast\ast\ast}_{\downarrow}$ & 97.3 & 52.2$^{\ast\ast\ast}_{\downarrow}$ & 60.1$^{\ast\ast\ast}_{\downarrow}$ & \textbf{62.6}$^{\ast\ast\ast}$ & \textbf{69.9} \\
+C & tr & \checkmark & 79.8$^{\ast\ast\ast}_{\downarrow}$ & 97.7 & 52.2$^{\ast\ast\ast}_{\downarrow}$ & 59.4$^{\ast\ast\ast}_{\downarrow}$ & \textbf{57.4}$^{\ast\ast\ast}$ & \textbf{69.6} \\
+\midrule
+\multicolumn{9}{l}{\textit{Gemma 3 270M}} \\
+Base & -- &  & 79.5 & 98.1 & 73.5 & 91.0 & 80.1 & 80.0 \\
+F & nl &  & 79.6 & 97.6 & \textbf{74.7}$^{\ast\ast}$ & \textbf{90.6} & 73.9$^{\ast\ast\ast}_{\downarrow}$ & 77.3$^{\ast\ast}_{\downarrow}$ \\
+E & nl & \checkmark & 79.4 & 97.4 & \textbf{74.3} & \textbf{91.4} & 75.7$^{\ast\ast\ast}_{\downarrow}$ & 77.6$^{\ast\ast}_{\downarrow}$ \\
+H & tr &  & 78.5$^{\ast\ast\ast}_{\downarrow}$ & 95.8$^{\ast\ast\ast}_{\downarrow}$ & 69.7$^{\ast\ast\ast}_{\downarrow}$ & 84.3$^{\ast\ast\ast}_{\downarrow}$ & \textbf{82.6}$^{\ast\ast\ast}$ & \textbf{78.6} \\
+G & tr & \checkmark & 78.9$^{\ast}_{\downarrow}$ & 96.2$^{\ast\ast}_{\downarrow}$ & 70.6$^{\ast\ast\ast}_{\downarrow}$ & 84.8$^{\ast\ast\ast}_{\downarrow}$ & \textbf{81.3}$^{\ast\ast\ast}$ & \textbf{78.5} \\
+\bottomrule
+\end{tabular}
+\caption{Minimal-pair accuracy (\%). Multi = MultiBLiMP 1.0 agreement pairs, the only benchmark built the same way in all three languages. Bold: the model's training language. Stars: change from the same family's base model, exact McNemar test ($^{\ast}p<.05$, $^{\ast\ast}p<.01$, $^{\ast\ast\ast}p<.001$; uncorrected); $\downarrow$ marks a significant decrease from base performance.}
+\label{tab:grammar}
+\end{table*}
+
+On grammar accuracy, base SmolLM2 starts near chance for Dutch and Turkish BLiMP datasets, and improves on its training language (Table 3). The gains are significantly smaller on retokenized models. Both models experience slight (~1\%) forgetting of English BLiMP, and Gemma shows some forgetting of its non-trained language. Notably, SmolLM2 experiences almost all of its gains from Turkish training in Turkish-specific grammatical structures such as suspended affixation (+31) and binding (+32). Turkish MultiBLiMP doesn't improve at all with either model, tokenized or not, as it doesn't contain any of those Turkish-specific structures.
+
+On all four pairs, retokenization was harmful for both target-language performance and English performance, particularly for SmolLM2 models.
+
+\subsection{Analysis}
+These results show that prior multilingual exposure is advantageous, since despite the SmolLM2 models improving more than Gemma in target language performance by a large margin, Gemma-based models still performed better in both Dutch and Turkish. 
+
+In all of the four model pairs A vs. B, C vs. D, E vs. F, and G vs. H, where the only differentiating factor is whether the model was retokenized, the target-language BPB is lower for the CPT only model than for the retokenized + CPT model. This suggests that retokenization did not improve target language BPB in our training. For the SmolLM2 models, the gap is 0.094 and 0.132 for the A/B and C/D pairs respectively; for the Gemma models, this gap is 0.007 and 0.021 for pairs E/F and G/H respectively. The gaps are much higher for the SmolLM2 models, and this is likely because the retokenized SmolLM2 models had to learn the new token embeddings having never seen them before in only a few hundred steps, while the Gemma models had already seen many of the token embeddings in its previous training. As observed in the "+ new tokens" column of Table 2, adding tokens before training hurt SmolLM2 much more (Dutch 1.849 to 2.287) than Gemma (1.187 to 1.237).
+
+forgetting and inference
+
+grammar
+
+language differences
+
+\section{Conclusion}
+\section{Limitations}
+
+Both evaluation metrics resample the test items. We couldn't capture run-to-run variation in training because each model was trained only once. Training parameters were set once and not adjusted. Small datasets, models, etc. due to limited compute, storage, and time. All languages use Latin-based scripts.
+
+\section*{Acknowledgements}
+%ai use, ucsd DSMLP, 
+\bibliography{references}
+
+\end{document}

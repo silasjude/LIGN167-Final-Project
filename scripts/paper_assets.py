@@ -6,6 +6,7 @@ Writes analysis/paper/:
     fig_turblimp_phenomena.pdf   main text, full width (figure*)
     fig_target_bpb_change.pdf    appendix, full width
     fig_blimpnl_phenomena.pdf    appendix, full width
+    tab_models.tex               method section: the eight models (proposal letters)
     tab_bpb.tex                  main text, one column
     tab_grammar.tex              main text, full width (table*)
     tab_bpb_changes.tex          appendix: BPB changes with 95% bootstrap CIs
@@ -238,6 +239,40 @@ def signed(x, digits=3):
     return f"${x:+.{digits}f}$".replace("+", "{+}").replace("-", "{-}") if x else f"${0:.{digits}f}$"
 
 
+VOCAB = {"smollm2": 49_152, "gemma3": 262_144}
+PRETRAIN = {"smollm2": "English-only", "gemma3": "multilingual"}
+
+
+def tab_models(models, out):
+    """The eight trained models (proposal letters), in the style of BLiMP's Table 1: booktabs rules,
+    small-caps group labels, no vertical lines."""
+    by_letter = {m["letter"]: m for m in trained(models)}
+    lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{4.5pt}",
+             r"\begin{tabular}{clcrr}", r"\toprule",
+             r"Model & Target & Retok. & Train tokens & Steps \\", r"\midrule"]
+    for f in FAMILIES:
+        lines.append(rf"\multicolumn{{5}}{{l}}{{\textsc{{{FAMILY_LABEL[f]}}} \,({PRETRAIN[f]}, "
+                     rf"{round(VOCAB[f] / 1000)}k vocab.)}} \\")
+        letters = sorted(l for l, m in by_letter.items() if m["family"] == f)
+        for i, l in enumerate(letters):
+            m = by_letter[l]
+            if i and m["lang"] != by_letter[letters[i - 1]]["lang"]:
+                lines.append(r"\addlinespace[2pt]")
+            ta = m["train_args"]
+            lines.append(rf"\textbf{{{l}}} & {LANG_SHORT[m['lang']]} & "
+                         rf"{r'\checkmark' if m['variant'] == 'retok' else '--'} & "
+                         rf"{ta['tokens'] / 1e6:.2f}M & {ta['steps']} \\")
+        lines.append(r"\midrule" if f != FAMILIES[-1] else r"\bottomrule")
+    lines += [r"\end{tabular}",
+              r"\caption{The eight trained models. Each continues pretraining its base model on 1M words of "
+              r"Wikipedia in the target language for two epochs; retokenized models (Retok.) first add up to 8,192 "
+              r"target-language tokens to the vocabulary. Train tokens: the training text in the model's own "
+              r"tokenization, so retokenized models take fewer optimizer steps over the same text.}",
+              r"\label{tab:models}", r"\end{table}"]
+    (out / "tab_models.tex").write_text("\n".join(lines) + "\n")
+    print("  tab_models.tex")
+
+
 def tab_bpb(models, out):
     sets = ["en", "en-news", "nl", "tr"]
     lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
@@ -377,6 +412,7 @@ SNIPPETS = r"""%% Preamble:  \usepackage{booktabs}  \usepackage{amssymb}  \usepa
 %% Copy analysis/paper/ next to the .tex file (or adjust the paths below).
 
 %% ---------- main text
+\input{paper/tab_models}   % in the Method section
 \input{paper/tab_bpb}
 \input{paper/tab_grammar}
 
@@ -443,6 +479,7 @@ def main():
     phen = phenomena_rows(models)
     fig_phenomena(phen, "tr/turblimp", args.out, "fig_turblimp_phenomena")
     fig_phenomena(phen, "nl/blimp_nl", args.out, "fig_blimpnl_phenomena")
+    tab_models(models, args.out)
     tab_bpb(models, args.out)
     tab_grammar(models, args.out)
     tab_bpb_changes(models, args.out)

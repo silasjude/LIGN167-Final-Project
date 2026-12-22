@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{clcrr}
+\toprule
+Model & Target & Retok. & Train tokens & Steps \\
+\midrule
+\multicolumn{5}{l}{\textsc{SmolLM2-135M} \,(English-only, 49k vocab.)} \\
+\textbf{A} & Dutch & \checkmark & 2.17M & 264 \\
+\textbf{B} & Dutch & -- & 2.58M & 314 \\
+\addlinespace[2pt]
+\textbf{C} & Turkish & \checkmark & 2.79M & 340 \\
+\textbf{D} & Turkish & -- & 3.80M & 462 \\
+\midrule
+\multicolumn{5}{l}{\textsc{Gemma 3 270M} \,(multilingual, 262k vocab.)} \\
+\textbf{E} & Dutch & \checkmark & 1.94M & 236 \\
+\textbf{F} & Dutch & -- & 1.96M & 238 \\
+\addlinespace[2pt]
+\textbf{G} & Turkish & \checkmark & 2.26M & 274 \\
+\textbf{H} & Turkish & -- & 2.36M & 286 \\
+\bottomrule
+\end{tabular}
+\caption{The eight trained models. Each continues pretraining its base model on 1M words of Wikipedia in the target language for two epochs; retokenized models (Retok.) first add up to 8,192 target-language tokens to the vocabulary. Train tokens: the training text in the model's own tokenization, so retokenized models take fewer optimizer steps over the same text.}
+\label{tab:models}
+\end{table}
