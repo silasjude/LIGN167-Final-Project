@@ -16,9 +16,6 @@ retokenization, and measure the target language, grammar, and English forgetting
 **[Cross-Lingual Transfer Learning for Small Language Models: Monolinguality vs Multilinguality](LIGN_167_Paper.pdf)**
 (PDF). Nayan Bhatnagar, Daniel Du, Leher Gulati, Silas Jude, Ashmina Pimentel-J.
 
-LaTeX source: `paper-draft.tex` and `references.bib`. Figures and tables come from
-`scripts/paper_assets.py` (`analysis/paper/`).
-
 ## Data
 - **Text:** Wikipedia (20231101 dump), sampled uniformly over each wiki; articles under 150 words
   (bot stubs) dropped. 1M training words each for Dutch and Turkish; 200k held-out words each for
